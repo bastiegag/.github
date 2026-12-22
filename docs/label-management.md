@@ -67,9 +67,17 @@ Deletion and renaming are separate migration tasks and require explicit approval
 
 ## Native metadata and migrations
 
-Use native GitHub metadata for issue type, priority, area, effort, status, and milestone where those features are available. The shared label list intentionally avoids duplicating those fields. Existing labels that duplicate native metadata are **not** automatically changed or removed; they remain untouched until a separate migration is approved.
+Use native GitHub metadata for issue type, priority, area, effort, status, and milestone where those features are available, and native closure reasons when closing issues. The shared label list should not duplicate those issue fields or closure reasons. Issue metadata does not replace labels used on pull requests. Existing labels that overlap with native metadata are **not** automatically changed or removed; they remain untouched until a separate migration is approved.
 
 Before any approved migration, inventory where the old labels are used, decide how each maps to native metadata, review automations and integrations that depend on the names, and agree on a rollout for existing issues and pull requests. Carry out any label deletion or rename only in a separately reviewed, explicitly approved migration—not through this synchronization script.
+
+The read-only audit of all labels, assignments, workflow and Dependabot
+references, and Project filters in the five opted-in repositories is recorded
+in [`label-migration.md`](label-migration.md). It identifies `bug` and
+`enhancement` as issue-by-issue migration candidates, and `duplicate` and
+`wontfix` as unapproved removal candidates. No labels or assignments were
+changed. Review that audit and obtain explicit approval before any migration
+or deletion.
 
 ## Limitations
 

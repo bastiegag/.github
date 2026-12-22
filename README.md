@@ -16,6 +16,7 @@ GitHub does **not** automatically inherit repository labels from this `.github` 
 - `scripts/sync-copilot-instructions.sh` — dry-run-first Copilot instruction synchronization that prepares reviewable pull requests.
 - `tests/sync-copilot-instructions.test.sh` — mocked CLI tests for the instruction synchronizer.
 - `docs/label-management.md` — usage, behavior, and migration guidance.
+- `docs/label-migration.md` — read-only label inventory, usage audit, and proposed migration plan.
 - `docs/copilot-management.md` — Copilot instruction architecture, repository audit, synchronization, and adoption guidance.
 - `docs/issue-management.md` — native issue type conventions and migration record.
 - `docs/issue-templates.md` — shared Issue Forms, inheritance, and adoption guidance.
@@ -37,7 +38,7 @@ Authenticate with `gh auth login` and verify with `gh auth status`. Previewing n
 
 ## Manage shared labels
 
-Edit `config/labels.yml` to add or change a shared label's name, six-digit hexadecimal color, or description. Keep names lowercase and do not add labels that duplicate native GitHub issue types, issue fields, or project statuses. Review [label management](docs/label-management.md) before changing the shared set.
+Edit `config/labels.yml` to add or change a shared label's name, six-digit hexadecimal color, or description. Keep names lowercase and do not add labels that duplicate native GitHub issue types, issue fields, project statuses, or issue closure reasons. Review possible pull-request uses separately; native issue metadata does not replace labels on pull requests. Review [label management](docs/label-management.md) before changing the shared set.
 
 Preview before applying:
 
@@ -56,6 +57,13 @@ After reviewing the report, apply explicitly:
 Dry-run is the default; the script never writes to GitHub without `--apply`. To initialize shared labels on a new personal repository, create that repository separately, preview it with `--repo OWNER/REPOSITORY --dry-run`, then apply only after reviewing the output. Synchronization never creates repositories.
 
 See [docs/label-management.md](docs/label-management.md) for detailed examples, guarantees, and limitations.
+
+The read-only audit of all labels and their issue/PR usage across the five
+opted-in repositories is recorded in
+[docs/label-migration.md](docs/label-migration.md). It identifies possible
+native-metadata overlaps and automation dependencies; no labels or
+assignments were changed. Any label migration or deletion requires separate
+explicit approval.
 
 ## Shared Copilot instructions
 
