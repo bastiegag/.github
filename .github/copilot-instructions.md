@@ -11,5 +11,8 @@ These conventions are intended for work in this `.github` repository. They do no
 - Preserve repository-specific labels used by integrations, automation, and local workflows.
 - Never delete or rename labels without explicit approval.
 - Prefer the centralized label configuration over repository-specific duplication for shared labels.
+- Prefer native account-level issue fields for Priority, Effort, and Area; do not duplicate them as labels or Project custom fields.
+- Preserve existing issue-field values and project-specific fields such as Status and Phase. Do not guess Priority or Effort when issue context is insufficient.
+- Do not create, delete, rename, or change issue fields or their values without explicit approval. Consult [the issue-field audit and convention](../docs/issue-fields.md).
 
 The label synchronization script only creates or updates the shared labels in `config/labels.yml`. It preserves all other labels and never changes issue or pull request assignments.

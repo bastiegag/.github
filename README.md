@@ -10,6 +10,8 @@ GitHub does **not** automatically inherit repository labels from this `.github` 
 - `config/labels.yml` — the source of truth for shared labels.
 - `scripts/sync-labels.sh` — safe, opt-in label synchronization via GitHub CLI.
 - `docs/label-management.md` — usage, behavior, and migration guidance.
+- `docs/issue-management.md` — native issue type conventions and migration record.
+- `docs/issue-fields.md` — proposed shared issue fields and read-only audit.
 
 This structure leaves room for future shared project conventions; issue templates, workflows, and other future features are not included yet.
 
@@ -48,3 +50,12 @@ See [docs/label-management.md](docs/label-management.md) for detailed examples, 
 ## Issue type conventions
 
 Use native GitHub issue types consistently: **Bug** for incorrect or unexpected application behavior, **Feature** for new product functionality, and **Task** for technical work, improvements, maintenance, refactoring, or documentation. Inspect the issue context before assigning a type; labels are supplementary and are not a substitute for issue types. See [docs/issue-management.md](docs/issue-management.md) for classification guidance, API limitations, and the read-only audit.
+
+## Issue fields
+
+Use native account-level issue fields for **Priority**, **Effort**, and
+**Area** rather than duplicating those values in labels or Project custom
+fields. Preserve project-specific fields such as Status and Phase. The shared
+field definitions are proposals pending a read-only configuration review and
+explicit approval before any changes. See [docs/issue-fields.md](docs/issue-fields.md)
+for the audit, migration proposals, and API limitations.

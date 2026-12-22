@@ -2,6 +2,11 @@
 
 Use GitHub's native issue type field to describe the primary purpose of an issue. Labels may add supplementary context, but they must not replace or duplicate the issue type.
 
+Priority, effort, and area are separate metadata dimensions; use native issue
+fields for them rather than creating labels or Project custom fields. See
+[issue-field conventions and audit](./issue-fields.md). That document records
+a read-only audit and does not authorize field or issue-value changes.
+
 ## Standard issue types
 
 | Type | Definition | Examples |
