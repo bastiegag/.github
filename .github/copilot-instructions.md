@@ -37,4 +37,20 @@ The shared forms and adoption guidance are documented in
 are not automatically inherited by other repositories; use them only when
 they are available in the target repository's Copilot context.
 
+## Preparing pull requests
+
+- Inspect the actual branch diff, including staged and unstaged changes, before describing or reviewing a pull request.
+- Identify related issues and use a concise, descriptive title. Keep the pull request focused on one coherent change.
+- Explain the purpose, impact, and relevant architectural or behavioral changes accurately.
+- Report validation commands that were actually run and their results. Clearly identify checks not run or incomplete; never claim unexecuted tests passed.
+- State known limitations and remaining work. Include before-and-after screenshots or recordings for significant visual changes when useful.
+- Use a draft pull request while implementation is incomplete; mark it ready for review only when appropriate.
+- Use closing keywords only when all relevant issue acceptance criteria are satisfied and the issue should close. GitHub only interprets them when the pull request targets the repository's default branch; preserve issues that need additional pull requests.
+- Leave checklist items unchecked unless the diff or validation supports checking them.
+- Follow the target repository's instructions and validation requirements; do not assume these repository-scoped instructions are inherited elsewhere.
+- Follow [Project lifecycle guidance](../docs/pull-request-management.md): draft and review states are progress signals, not completion, and no issue should close merely because it enters In Review.
+
+The shared pull request template and audit are documented in
+[`docs/pull-request-management.md`](../docs/pull-request-management.md).
+
 The label synchronization script only creates or updates the shared labels in `config/labels.yml`. It preserves all other labels and never changes issue or pull request assignments.

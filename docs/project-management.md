@@ -41,6 +41,10 @@ to In Progress only when its last ready-for-review pull request is converted
 to a draft, closed without merging, or unlinked. A merged pull request alone
 does not establish that an issue requiring multiple pull requests is
 complete. A closing keyword or an explicit issue closure can close an issue.
+GitHub interprets a pull request's closing keywords only when the pull
+request targets the repository's default branch; the linked issue closes when
+that pull request is merged into the default branch. Do not use a closing
+keyword unless the issue's relevant acceptance criteria are complete.
 
 See GitHub's documentation for [issue statuses and their Project
 synchronization](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses)

@@ -8,11 +8,13 @@ GitHub does **not** automatically inherit repository labels from this `.github` 
 
 - `.github/copilot-instructions.md` — conventions for work in this repository.
 - `.github/ISSUE_TEMPLATE/` — shared Bug, Feature, and Task Issue Forms.
+- `.github/PULL_REQUEST_TEMPLATE.md` — shared pull request description template.
 - `config/labels.yml` — the source of truth for shared labels.
 - `scripts/sync-labels.sh` — safe, opt-in label synchronization via GitHub CLI.
 - `docs/label-management.md` — usage, behavior, and migration guidance.
 - `docs/issue-management.md` — native issue type conventions and migration record.
 - `docs/issue-templates.md` — shared Issue Forms, inheritance, and adoption guidance.
+- `docs/pull-request-management.md` — shared pull request conventions, lifecycle, and inheritance audit.
 - `docs/issue-fields.md` — shared issue fields, original audit, and completed migration.
 - `docs/project-management.md` — Project conventions, original read-only audit, and approved configuration record.
 
@@ -63,6 +65,14 @@ configuration can override the shared template directory; see
 [docs/issue-templates.md](docs/issue-templates.md) for the repository audit,
 native metadata limitations, and safe adoption guidance. Issue Forms set the
 native issue type but do not set Priority, Area, or Effort.
+
+## Shared pull request template
+
+GitHub's default community health file mechanism supplies the shared pull
+request template to owned repositories without a local template. Repository-
+specific validation remains in each project's documentation. See
+[docs/pull-request-management.md](docs/pull-request-management.md) for title,
+issue-linking, validation, Project lifecycle, and Copilot conventions.
 
 ## Issue fields
 
