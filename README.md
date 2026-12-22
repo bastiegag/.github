@@ -1,2 +1,46 @@
-# .github
-Shared GitHub conventions, issue templates, and repository management tools.
+# Shared GitHub conventions
+
+This public repository is the home for reusable GitHub conventions and lightweight repository-management tools across `bastiegag`'s personal repositories. Its initial scope is a centralized label configuration and a GitHub CLI script that previews or synchronizes those labels.
+
+GitHub does **not** automatically inherit repository labels from this `.github` repository. Use the provided script to synchronize labels explicitly. Repository-specific labels remain supported and are preserved.
+
+## Repository structure
+
+- `.github/copilot-instructions.md` — conventions for work in this repository.
+- `config/labels.yml` — the source of truth for shared labels.
+- `scripts/sync-labels.sh` — safe, opt-in label synchronization via GitHub CLI.
+- `docs/label-management.md` — usage, behavior, and migration guidance.
+
+This structure leaves room for future shared project conventions; issue templates, workflows, and other future features are not included yet.
+
+## Requirements
+
+- Bash (macOS and Linux)
+- [GitHub CLI](https://cli.github.com/) (`gh`), authenticated to GitHub
+- [Mike Farah `yq`](https://github.com/mikefarah/yq) **version 4.x**
+
+On macOS, install `yq` with `brew install yq`. On Linux, install the Mike Farah `yq` v4 release for your platform. Other `yq` implementations and versions are not supported.
+
+Authenticate with `gh auth login` and verify with `gh auth status`. Previewing needs permission to read repository metadata and labels. Applying changes requires permission to create and edit labels in each selected repository. The script does not request or print credentials.
+
+## Manage shared labels
+
+Edit `config/labels.yml` to add or change a shared label's name, six-digit hexadecimal color, or description. Keep names lowercase and do not add labels that duplicate native GitHub issue types, issue fields, or project statuses. Review [label management](docs/label-management.md) before changing the shared set.
+
+Preview before applying:
+
+```sh
+./scripts/sync-labels.sh --repo bastiegag/dwmc-client --dry-run
+./scripts/sync-labels.sh --all --dry-run
+```
+
+After reviewing the report, apply explicitly:
+
+```sh
+./scripts/sync-labels.sh --repo bastiegag/dwmc-client --apply
+./scripts/sync-labels.sh --all --apply
+```
+
+Dry-run is the default; the script never writes to GitHub without `--apply`. To initialize shared labels on a new personal repository, create that repository separately, preview it with `--repo OWNER/REPOSITORY --dry-run`, then apply only after reviewing the output. Synchronization never creates repositories.
+
+See [docs/label-management.md](docs/label-management.md) for detailed examples, guarantees, and limitations.

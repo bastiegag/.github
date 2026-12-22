@@ -1,0 +1,55 @@
+labels:
+  - name: accessibility
+    color: "1D76DB"
+    description: Accessibility improvements and compliance
+  - name: performance
+    color: "1D76DB"
+    description: Performance and resource optimization
+  - name: security
+    color: "1D76DB"
+    description: Security improvements and vulnerabilities
+  - name: testing
+    color: "1D76DB"
+    description: Automated tests and test coverage
+  - name: refactor
+    color: "7057FF"
+    description: Code restructuring without intentional behavior changes
+  - name: technical-debt
+    color: "7057FF"
+    description: Technical debt reduction
+  - name: dependencies
+    color: "7057FF"
+    description: Dependency updates and maintenance
+  - name: breaking-change
+    color: "7057FF"
+    description: Changes requiring migration or compatibility review
+  - name: deployment
+    color: "0E8A16"
+    description: Deployment and release infrastructure
+  - name: ci/cd
+    color: "0E8A16"
+    description: Continuous integration and delivery
+  - name: ui/ux
+    color: "BFDADC"
+    description: User interface and experience improvements
+  - name: nice-to-have
+    color: "BFDADC"
+    description: Optional product improvements
+  - name: duplicate
+    color: "CFD3D7"
+    description: This issue or pull request already exists
+  - name: invalid
+    color: "E4E669"
+    description: This does not appear to be valid
+  - name: wontfix
+    color: "FFFFFF"
+    description: This will not be worked on
+  - name: question
+    color: "D876E3"
+    description: Further information is requested
+  - name: good first issue
+    color: "7057FF"
+    description: Suitable for new contributors
+  - name: help wanted
+    color: "008672"
+    description: Additional contributions are welcome
