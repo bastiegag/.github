@@ -44,3 +44,7 @@ After reviewing the report, apply explicitly:
 Dry-run is the default; the script never writes to GitHub without `--apply`. To initialize shared labels on a new personal repository, create that repository separately, preview it with `--repo OWNER/REPOSITORY --dry-run`, then apply only after reviewing the output. Synchronization never creates repositories.
 
 See [docs/label-management.md](docs/label-management.md) for detailed examples, guarantees, and limitations.
+
+## Issue type conventions
+
+Use native GitHub issue types consistently: **Bug** for incorrect or unexpected application behavior, **Feature** for new product functionality, and **Task** for technical work, improvements, maintenance, refactoring, or documentation. Inspect the issue context before assigning a type; labels are supplementary and are not a substitute for issue types. See [docs/issue-management.md](docs/issue-management.md) for classification guidance, API limitations, and the read-only audit.
