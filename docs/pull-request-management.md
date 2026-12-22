@@ -81,14 +81,15 @@ guide for the verified workflow configuration and limitations.
 
 ## Template inheritance and repository audit
 
-GitHub's default community health file mechanism uses files from the public
-`bastiegag/.github` repository for owned repositories that do not provide
-their own file of that type, regardless of destination visibility. For
-pull-request templates, GitHub supports the `.github` folder, repository
-root, and `docs` folder. A local pull-request template takes precedence over
-the shared default; repositories may also define multiple templates in a
-`PULL_REQUEST_TEMPLATE` directory. Do not remove or replace local templates
-without separate approval.
+GitHub's [default community health file mechanism](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file)
+uses files from the public `bastiegag/.github` repository for owned
+repositories that do not provide their own file of that type, regardless of
+destination visibility. For pull-request templates, GitHub supports the
+`.github` folder, repository root, and `docs` folder. A local pull-request
+template takes precedence over the shared default; repositories may also
+define multiple templates in a `PULL_REQUEST_TEMPLATE` directory. Do not
+remove or replace local templates without separate approval. See GitHub's
+[pull-request template documentation](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository).
 
 Read-only audit performed **2026-12-22**. Scope: active, non-fork personal
 repositories owned by `bastiegag`:
@@ -152,8 +153,18 @@ Do not assume these instructions are inherited by other repositories.
 ## Limitations and verification
 
 GitHub's API does not provide a documented operation for determining whether
-a particular repository is using an inherited pull-request template. After
-publication, verify the template in the signed-in pull-request creation UI
-for `dwmc-client`, `dwmc-api`, `amped`, and `portfolio` without submitting a
-pull request. If the UI does not expose a template before a pull request is
-created, report that limitation rather than creating a test pull request.
+a particular repository is using an inherited pull-request template. A
+read-only UI check was attempted after publication on **2026-12-22** for
+`dwmc-client`, `dwmc-api`, `amped`, and `portfolio`. The create-PR pages for
+`dwmc-client` and `dwmc-api` required a branch comparison; their available
+non-default branches were already associated with existing pull requests.
+`amped` and `portfolio` had only their `main` branch, so GitHub disabled PR
+creation while comparing `main` to itself. The template body was therefore
+not shown in a new PR composer for these repositories. No branches or pull
+requests were created, and no existing pull requests were changed.
+
+The documented inheritance rules and the absence of local templates indicate
+that these repositories should use the shared default, but UI availability
+could not be independently confirmed without a new comparison branch. When a
+normal feature branch is available, verify the composer without submitting a
+pull request.
