@@ -143,21 +143,23 @@ Current project item values:
 | Dude, where's my cash? | `dwmc-api#1`: In Progress / no Phase; `dwmc-client#4`: In Progress / Architecture; `dwmc-api#2`: Backlog / no Phase. |
 | Amped | `amped#2` (closed): Done / Foundations; `#4`, `#5`, `#16`, `#17`: Todo / Architecture; `#6`: Todo / Core components; `#7–#11`: Backlog / Core components; `#12–#13`: Backlog / Release v1.0; `#14–#15`: Backlog / Ecosystem. |
 
-Both Projects have Development Board (board), Backlog (table), and Roadmap
-(roadmap) views; the inspected view filters are empty. Each has the same eight
-enabled built-in workflows: Auto-add sub-issues to project, Auto-add to
-project, Auto-close issue, Item added to project, Item closed, Item reopened,
-Pull request linked to issue, and Pull request merged. The available GraphQL
-response exposed workflow names and enabled state, but not their rules or
-actions, so field references inside those workflows could not be verified.
-Repository workflow searches found no references to Priority, P0–P3, Effort,
-Size, Area, or `issue_field_values`; this does not establish what the
-Project-level workflow actions do.
+At this original field audit, both Projects had Development Board (board),
+Backlog (table), and Roadmap (roadmap) views, with empty filters. Each had
+eight enabled built-in workflows. The original GraphQL query exposed workflow
+names and enabled state, but not their rules or actions. A later read-only
+Project audit verified the current view configurations, actual workflow
+triggers and actions, status synchronization, and repository associations;
+see [docs/project-management.md](project-management.md). Repository workflow
+searches found no references to Priority, P0–P3, Effort, Size, Area, or
+`issue_field_values`; this does not establish what Project-level workflow
+actions do.
 
-The Project field inventory does not include account-level issue fields as
-Project columns. Because the Projects are public but account-field visibility
-is unknown, this audit cannot distinguish fields that are restricted from
-public fields that simply have not been added to a view. No view was changed.
+The account-level Priority, Effort, and Area fields are Public, but were not
+included in either Project's field inventory or visible view fields at the
+original audit. The signed-in Project UI later showed quick-add controls for
+these existing fields and a selectable native Type field; no fields were
+added. The current view configuration and proposed use of these fields are
+recorded in [docs/project-management.md](project-management.md).
 
 ### Labels and automation overlap
 

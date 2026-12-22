@@ -11,7 +11,8 @@ GitHub does **not** automatically inherit repository labels from this `.github` 
 - `scripts/sync-labels.sh` — safe, opt-in label synchronization via GitHub CLI.
 - `docs/label-management.md` — usage, behavior, and migration guidance.
 - `docs/issue-management.md` — native issue type conventions and migration record.
-- `docs/issue-fields.md` — proposed shared issue fields and read-only audit.
+- `docs/issue-fields.md` — shared issue fields, original audit, and completed migration.
+- `docs/project-management.md` — Project conventions, read-only audit, and proposed setup.
 
 This structure leaves room for future shared project conventions; issue templates, workflows, and other future features are not included yet.
 
@@ -55,7 +56,17 @@ Use native GitHub issue types consistently: **Bug** for incorrect or unexpected 
 
 Use native account-level issue fields for **Priority**, **Effort**, and
 **Area** rather than duplicating those values in labels or Project custom
-fields. Preserve project-specific fields such as Status and Phase. The shared
-field definitions are proposals pending a read-only configuration review and
-explicit approval before any changes. See [docs/issue-fields.md](docs/issue-fields.md)
-for the audit, migration proposals, and API limitations.
+fields. The existing fields and their approved issue values are recorded in
+[docs/issue-fields.md](docs/issue-fields.md). Preserve project-specific
+fields such as Status and Phase.
+
+## GitHub Projects
+
+Use the existing Status options without renaming Todo, and keep project
+statuses distinct from issue types and shared issue fields. Review
+[docs/project-management.md](docs/project-management.md) for the read-only
+audit of Projects #6 and #4, their current workflows and repository
+associations, the proposed views, API limitations, and the Auto-close-on-In-Review
+risk. Project settings are not automatically inherited from this repository;
+do not change Projects, views, workflows, issue statuses, or Phase assignments
+without explicit approval.
