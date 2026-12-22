@@ -63,11 +63,11 @@ An issue's type can be assigned through the documented `PATCH /repos/{owner}/{re
 
 For API references, see [personal-account issue types](https://docs.github.com/en/rest/users/issue-types), [repository issue types](https://docs.github.com/en/rest/repos/issue-types), [organization issue types](https://docs.github.com/en/rest/orgs/issue-types), and [updating an issue](https://docs.github.com/en/rest/issues/issues#update-an-issue).
 
-## Read-only audit snapshot
+## Original read-only audit snapshot
 
-Audit date: **2026-12-22**. Scope: active, non-fork repositories owned by `bastiegag`; archived and `-legacy` repositories were excluded. No issue types or issue metadata were changed.
+Audit date: **2026-12-22**, before the approved migration below. Scope: active, non-fork repositories owned by `bastiegag`; archived and `-legacy` repositories were excluded. This section records the original read-only baseline; its unassigned counts and proposals are not the current state.
 
-### Current issue type configuration
+### Issue type configuration at audit
 
 All 12 eligible repositories expose the same three enabled types, inherited from the personal account:
 
@@ -98,11 +98,11 @@ The eligible repositories and open-issue coverage were:
 
 The `dwmc` repository has issues disabled. Its issue endpoint returned no open issues; it is included in the repository type availability check, but has no issues to classify. Archived repositories `dwmc-client-legacy` and `dwmc-api-legacy` were excluded.
 
-### Open issue classification proposals
+### Open issue classification at audit
 
-These are recommendations only. Existing assignments are shown and preserved. Empty descriptions are explicitly flagged for maintainer review; titles and labels alone are not sufficient for an automatic assignment.
+This table records the initial state and recommendations. The approved assignments were applied and verified as recorded in **Completed approved migration** below. Empty descriptions were flagged for review; titles and labels alone were not treated as sufficient evidence.
 
-| Issue | Current type | Proposed type | Basis / review needed |
+| Issue | Type at audit | Proposed type | Basis / review needed |
 | --- | --- | --- | --- |
 | [dwmc-client#4](https://github.com/bastiegag/dwmc-client/issues/4) | Unassigned | **Bug** | Description documents valid routes returning Vercel 404 responses. |
 | [dwmc-api#2](https://github.com/bastiegag/dwmc-api/issues/2) | Unassigned | **Task** | Production deployment security and operational controls; no confirmed application behavior defect is reported. |
@@ -122,14 +122,23 @@ These are recommendations only. Existing assignments are shown and preserved. Em
 | [amped#5](https://github.com/bastiegag/amped/issues/5) | Task | **Review; retain pending approval** | The detailed scope combines component architecture with a new Button; Feature may fit if the new component is the primary outcome. |
 | [amped#4](https://github.com/bastiegag/amped/issues/4) | Task | **Task** (retain) | Package distribution and framework compatibility validation. |
 
-Nine unassigned Amped issues have empty descriptions and need maintainer confirmation before assigning a type. The current Task assignments on `amped#5` and `amped#6` are preserved; their mixed technical and product scope merits review, not automatic reassignment. Issues in closed state were not part of this audit and must not be changed by this migration.
+At the audit, nine unassigned Amped issues had empty descriptions. The Task assignments on `amped#5` and `amped#6` were flagged for review because of their mixed technical and product scope. The maintainer subsequently approved explicit types for each of these issues. Closed issues were not part of either the audit or migration.
 
-## Proposed migration plan
+## Completed approved migration
 
-1. Keep the existing Bug, Feature, and Task types; do not add redundant types.
-2. If approved, update only their account-level descriptions to the proposed wording, preserving names and colors.
-3. Resolve the nine empty-description Amped issues and review the mixed-scope existing assignments with their maintainers.
-4. After explicit approval, assign types only to reviewed open issues, preserving valid existing assignments. Do not change closed issues, labels, priorities, status, milestones, or other fields.
-5. Re-read the affected open issues and verify their types. Leave ambiguous issues unassigned.
+On **2026-12-22**, the maintainer approved the assignments listed below. Before applying them, all 17 issues were re-read and confirmed open, not pull requests, and consistent with the approved titles and descriptions. Issues with empty descriptions were checked against their approved titles. Only the issue `type` property was sent in each update.
 
-The audit's authenticated `gh` session could read inherited repository type lists, but `GET /user/issue-types` returned HTTP 403 because its token lacks `read:user`. Account-level changes would require the documented user-level authorization; issue assignments require push access. No permission refresh or metadata update was attempted.
+| Repository | Updated | Already correct | Failures |
+| --- | ---: | ---: | ---: |
+| `bastiegag/dwmc-client` | 1 | 0 | 0 |
+| `bastiegag/dwmc-api` | 2 | 0 | 0 |
+| `bastiegag/amped` | 11 | 3 | 0 |
+| **Total** | **14** | **3** | **0** |
+
+- **Updated:** `dwmc-client#4` → Bug; `dwmc-api#1` and `#2` → Task; `amped#5`, `#6`, `#7`, `#8`, `#9`, `#10`, `#11`, `#14`, and `#15` → Feature; `amped#12` and `#13` → Task.
+- **Preserved:** `amped#4`, `#16`, and `#17` were already Task and were not rewritten.
+- **Verified:** all 17 approved issues were fetched again; each remains open and has the approved type. The labels on updated issues matched their pre-update values.
+- **Remaining unassigned open issues:** none across eligible repositories. The `dwmc` issue tracker remains disabled; it has no open issues.
+- **Unchanged configuration:** account-level issue type names, descriptions, and colors were not modified. No closed issues, labels, statuses, priorities, milestones, assignees, or relationships were changed.
+
+The initial audit's `GET /user/issue-types` request returned HTTP 403 because the authenticated session lacked `read:user`. No broader permissions were requested. The approved issue assignments succeeded with existing repository access and required push access; the account-level type definitions were not changed.
