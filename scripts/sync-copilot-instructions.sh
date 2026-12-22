@@ -119,7 +119,11 @@ SHARED_BLOCK="$TMP_ROOT/shared-block"
 {
   printf '%s\n' "$BEGIN_MARKER"
   cat "$COMMON_FILE"
-  printf '\n%s\n' "$END_MARKER"
+  shared_last_byte=$(tail -c 1 "$COMMON_FILE" | od -An -t x1 | tr -d '[:space:]')
+  if [ "$shared_last_byte" != "0a" ]; then
+    printf '\n'
+  fi
+  printf '%s\n' "$END_MARKER"
 } > "$SHARED_BLOCK" || error "Could not build shared instruction section"
 
 COMMON_BYTES=$(wc -c < "$COMMON_FILE" | tr -d '[:space:]')

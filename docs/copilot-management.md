@@ -40,6 +40,8 @@ The read-only audit covered nine active, non-forked personal repositories.
 Archived repositories and names ending in `-legacy` were excluded. The
 repository tree audit found no `AGENTS.md` files or path-specific
 `.github/instructions/**/*.instructions.md` files in eligible repositories.
+The existing instruction file sizes below are the initial audit baseline,
+before the shared section was added to this central repository.
 
 | Repository | Existing repository-wide instructions | Repository-specific guidance |
 | --- | --- | --- |
@@ -56,24 +58,24 @@ repository tree audit found no `AGENTS.md` files or path-specific
 `dwmc-api-legacy` and `dwmc-client-legacy` are archived and excluded. Their
 legacy instructions are not candidates for synchronization.
 
-The first live dry-run proposed changes for all nine eligible repositories:
+The post-publication live dry-run covered all nine eligible repositories:
 
 | Repository | Proposed action | Proposed file size |
 | --- | --- | ---: |
-| `.github` | Insert managed section | 10,303 bytes / 109 lines |
-| `amped` | Insert managed section | 5,578 bytes / 65 lines |
-| `bastiegag` | Create instructions file | 3,763 bytes / 52 lines |
-| `dwmc` | Create instructions file | 3,763 bytes / 52 lines |
-| `dwmc-api` | Insert managed section | 9,256 bytes / 139 lines |
-| `dwmc-client` | Insert managed section | 7,564 bytes / 127 lines |
-| `formtastic` | Create instructions file | 3,763 bytes / 52 lines |
-| `portfolio` | Insert managed section | 15,624 bytes / 347 lines |
-| `sushikiriz` | Create instructions file | 3,763 bytes / 52 lines |
+| `.github` | Unchanged; managed section already matches | 10,852 bytes / 117 lines |
+| `amped` | Insert managed section | 5,577 bytes / 64 lines |
+| `bastiegag` | Create instructions file | 3,762 bytes / 51 lines |
+| `dwmc` | Create instructions file | 3,762 bytes / 51 lines |
+| `dwmc-api` | Insert managed section | 9,255 bytes / 138 lines |
+| `dwmc-client` | Insert managed section | 7,563 bytes / 126 lines |
+| `formtastic` | Create instructions file | 3,762 bytes / 51 lines |
+| `portfolio` | Insert managed section | 15,623 bytes / 346 lines |
+| `sushikiriz` | Create instructions file | 3,762 bytes / 51 lines |
 
-The shared source is 3,678 bytes and 49 lines. The dry-run reported nine
-proposed changes, zero unchanged repositories, zero skipped repositories,
-two exclusions, zero recognized conflicts, and zero API errors. It found no
-exact duplicate shared instruction lines and no matches for its known
+The shared source is 3,678 bytes and 49 lines. The dry-run reported eight
+proposed changes, one unchanged repository, zero skipped repositories, two
+exclusions, zero recognized conflicts, and zero API errors. It found no exact
+duplicate shared instruction lines and no matches for its known
 high-risk conflict patterns. These scans are heuristic and do not prove that
 all semantic conflicts or duplication are absent. Manual review found
 repository-specific validation and architecture requirements that must stay
@@ -193,8 +195,9 @@ For a new personal repository:
 
 Do not delete or rewrite local instructions simply because they overlap with
 the shared guidance. Propose cleanup separately and review it with the
-repository owner. Do not edit path-specific instructions or agent instruction
-files through this synchronizer.
+repository owner. No such cleanup was part of this synchronization work. Do
+not edit path-specific instructions or agent instruction files through this
+synchronizer.
 
 ## Validation
 

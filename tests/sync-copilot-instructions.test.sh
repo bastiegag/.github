@@ -207,7 +207,7 @@ printf '%s\n' 'Repository-specific instructions remain here.' \
   printf '\n'
   printf '%s\n' '<!-- BEGIN SHARED COPILOT INSTRUCTIONS -->'
   cat "$COMMON_FILE"
-  printf '\n%s\n' '<!-- END SHARED COPILOT INSTRUCTIONS -->'
+  printf '%s\n' '<!-- END SHARED COPILOT INSTRUCTIONS -->'
 } >"$MOCK_STATE/unchanged-repo/copilot-instructions.md"
 
 {
