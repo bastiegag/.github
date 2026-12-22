@@ -12,7 +12,7 @@ GitHub does **not** automatically inherit repository labels from this `.github` 
 - `docs/label-management.md` — usage, behavior, and migration guidance.
 - `docs/issue-management.md` — native issue type conventions and migration record.
 - `docs/issue-fields.md` — shared issue fields, original audit, and completed migration.
-- `docs/project-management.md` — Project conventions, read-only audit, and proposed setup.
+- `docs/project-management.md` — Project conventions, original read-only audit, and approved configuration record.
 
 This structure leaves room for future shared project conventions; issue templates, workflows, and other future features are not included yet.
 
@@ -63,10 +63,11 @@ fields such as Status and Phase.
 ## GitHub Projects
 
 Use the existing Status options without renaming Todo, and keep project
-statuses distinct from issue types and shared issue fields. Review
-[docs/project-management.md](docs/project-management.md) for the read-only
-audit of Projects #6 and #4, their current workflows and repository
-associations, the proposed views, API limitations, and the Auto-close-on-In-Review
-risk. Project settings are not automatically inherited from this repository;
-do not change Projects, views, workflows, issue statuses, or Phase assignments
-without explicit approval.
+statuses distinct from issue types and shared issue fields. See
+[docs/project-management.md](docs/project-management.md) for the original
+audit and the approved configuration now applied to Projects #6 and #4,
+including workflow safeguards, repository intake, standard views, and API
+limitations. Native status synchronization can close or reopen issues.
+Project settings are not automatically inherited from this repository;
+future changes to Projects, views, workflows, issue statuses, or Phase
+assignments still require explicit approval.

@@ -17,7 +17,8 @@ These conventions are intended for work in this `.github` repository. They do no
 - Use the native Project Type field for issue types and the existing public account-level Priority, Effort, and Area fields in views where useful; do not create duplicates.
 - Keep the shared Status names and meanings documented in [the Project management guide](../docs/project-management.md). In particular, Todo is not Ready, and In Review is not Done.
 - Treat linked and merged pull requests as progress or review signals, not proof that all work for an issue is complete. Preserve issues that still require additional pull requests.
-- Be aware that status synchronization can close or reopen issues. The existing Projects also have an Auto-close issue rule on In Review; do not modify or rely on Project status workflows without reviewing the documented risk.
+- Be aware that native status synchronization can close or reopen issues. In Projects #6 and #4, status sync remains On; Auto-close issue, Pull request linked to issue, Pull request merged, and Item closed are Off. Item added and Item reopened remain On and set Backlog, subject to matching native issue status. Review [the Project management guide](../docs/project-management.md) before proposing workflow changes.
+- The current plan permits only one Auto-add workflow in the DWMC Project. It covers open issues from `dwmc-client`; add relevant `dwmc-api` issues manually. Do not remove the client workflow or introduce a custom Action to bypass the plan limit.
 - Do not create Projects or change Project views, workflows, status synchronization, repository associations, issue statuses, or Phase assignments without explicit approval.
 
 The label synchronization script only creates or updates the shared labels in `config/labels.yml`. It preserves all other labels and never changes issue or pull request assignments.
