@@ -140,9 +140,14 @@ GitHub currently documents Issue Forms as a public-preview feature, so its
 schema may change.
 
 GitHub does not expose a documented REST operation to preview whether a
-default form is inherited by a particular repository. Inheritance should be
-checked in the signed-in GitHub issue-creation UI after publication, without
-submitting an issue. The native issue type can be selected by the form, but
-Priority, Area, and Effort need post-creation assignment through the existing
-issue-field controls. No broader permissions or new dependencies are
-required.
+default form is inherited by a particular repository. After publication on
+**2026-12-22**, the signed-in issue chooser showed all three shared forms and
+the Blank issue option in `dwmc-client` and `amped` (public), and in
+`portfolio` (private). Opening the Bug report form in `dwmc-client` showed
+the required fields and native Type=Bug. No issue was submitted. This
+confirms inheritance across public and private repositories; the audit found
+no local template overrides in the other eligible repositories.
+
+The native issue type can be selected by the form, but Priority, Area, and
+Effort need post-creation assignment through the existing issue-field
+controls. No broader permissions or new dependencies are required.
