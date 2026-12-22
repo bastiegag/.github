@@ -16,7 +16,8 @@ GitHub does **not** automatically inherit repository labels from this `.github` 
 - `scripts/sync-copilot-instructions.sh` — dry-run-first Copilot instruction synchronization that prepares reviewable pull requests.
 - `tests/sync-copilot-instructions.test.sh` — mocked CLI tests for the instruction synchronizer.
 - `docs/label-management.md` — usage, behavior, and migration guidance.
-- `docs/label-migration.md` — read-only label inventory, usage audit, and proposed migration plan.
+- `docs/label-migration.md` — label inventory, approved retirement record, and remaining candidates.
+- `docs/repository-setup.md` — onboarding checklist for future personal repositories.
 - `docs/copilot-management.md` — Copilot instruction architecture, repository audit, synchronization, and adoption guidance.
 - `docs/issue-management.md` — native issue type conventions and migration record.
 - `docs/issue-templates.md` — shared Issue Forms, inheritance, and adoption guidance.
@@ -58,12 +59,18 @@ Dry-run is the default; the script never writes to GitHub without `--apply`. To 
 
 See [docs/label-management.md](docs/label-management.md) for detailed examples, guarantees, and limitations.
 
-The read-only audit of all labels and their issue/PR usage across the five
-opted-in repositories is recorded in
-[docs/label-migration.md](docs/label-migration.md). It identifies possible
-native-metadata overlaps and automation dependencies; no labels or
-assignments were changed. Any label migration or deletion requires separate
-explicit approval.
+The label inventory, automation review, and approved retirement of the
+legacy `bug` and `enhancement` labels across the five opted-in repositories
+are recorded in [docs/label-migration.md](docs/label-migration.md). Native
+Bug replaces `bug`; Feature or Task replaces `enhancement` depending on
+issue scope. No other labels or assignments were changed. The `duplicate`
+and `wontfix` candidates remain pending separate review and approval.
+
+## Onboard a repository
+
+Use the step-by-step [repository setup guide](docs/repository-setup.md) for
+shared labels, native issue types and fields, inherited templates, optional
+Copilot enrollment, Projects, workflows, and validation.
 
 ## Shared Copilot instructions
 
@@ -118,7 +125,7 @@ future repository adoption steps.
 
 ## Issue type conventions
 
-Use native GitHub issue types consistently: **Bug** for incorrect or unexpected application behavior, **Feature** for new product functionality, and **Task** for technical work, improvements, maintenance, refactoring, or documentation. Inspect the issue context before assigning a type; labels are supplementary and are not a substitute for issue types. See [docs/issue-management.md](docs/issue-management.md) for classification guidance, API limitations, and the read-only audit.
+Use native GitHub issue types consistently: **Bug** for incorrect or unexpected application behavior, **Feature** for new product functionality, and **Task** for technical work, improvements, maintenance, refactoring, or documentation. The legacy `bug` label was removed from the five approved repositories; native **Bug** replaces it. The legacy `enhancement` label was removed; native **Feature** or **Task** replaces it according to actual scope. Labels provide complementary context, not duplicate issue types. See [docs/issue-management.md](docs/issue-management.md) and [docs/label-migration.md](docs/label-migration.md) for the conventions and migration record.
 
 ## Shared issue templates
 

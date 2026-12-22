@@ -25,7 +25,7 @@ Use one type for the issue's primary outcome. For work that combines a feature w
 
 1. Read the title, description, acceptance criteria, and relevant linked context.
 2. Check any current type assignment and preserve it when it remains valid.
-3. Use labels as supporting evidence only. A `bug` label alone is not enough to establish that an issue describes incorrect behavior; similarly, `feature`, `enhancement`, or `documentation` labels do not determine the issue type by themselves.
+3. Use labels only for complementary context; they do not determine the issue type. The legacy `bug` and `enhancement` label definitions were removed from the five approved repositories. If encountered in historical or other repositories, classify from the issue scope rather than the label.
 4. If the description is missing or the primary outcome is unclear, leave the issue unassigned and request maintainer classification rather than guessing.
 5. Do not change closed issues as part of a classification pass.
 
@@ -39,22 +39,26 @@ Use one type for the issue's primary outcome. For work that combines a feature w
 
 ## Issue types and labels
 
-Issue types are a single native classification field. Labels remain useful for additional topics such as `security`, `deployment`, `accessibility`, and `testing`, and for repository-specific workflows. A type and a label can coexist on the same issue; do not create or remove labels merely to imitate a type.
+Issue types are a single native classification field. Labels remain useful for additional topics such as `security`, `deployment`, `accessibility`, and `testing`, and for repository-specific workflows. A type and a complementary label can coexist on the same issue. Do not use labels to duplicate issue types. In the five approved repositories, native **Bug** replaces the retired `bug` label; native **Feature** or **Task** replaces `enhancement`, according to the issue's actual scope.
 
-Use the following migration guidance when reviewing legacy labels:
+Use this guidance when encountering the retired labels in historical issues or repositories not included in the approved removal:
 
-| Existing label | Type guidance |
+| Historical label | Native type guidance |
 | --- | --- |
 | `bug` | **Bug** when the issue describes incorrect or unexpected behavior. Confirm from the issue itself. |
-| `feature` | Usually **Feature** when it requests new product functionality. |
-| `enhancement` | **Feature** for new functionality; **Task** for technical improvements. Inspect the issue. |
+| `enhancement` | **Feature** for new product functionality; **Task** for technical improvements. Inspect the issue. |
 | `documentation` | **Task** |
 | `refactor` | **Task** |
 | `dependencies` | **Task** |
 | `technical-debt` | **Task** |
 | `testing` | **Task** |
 
-This table is a review aid, not an automatic label-to-type mapping. Existing labels and issue assignments are not modified by this guidance.
+This table is a review aid, not an automatic label-to-type mapping. The
+approved retirement removed `bug` from all five opted-in repositories and
+`enhancement` from those repositories, including its assignment on closed
+`amped#2`. That issue remains Task with its completed closure reason. No
+other labels or issue assignments were changed; see
+[`label-migration.md`](label-migration.md).
 
 ## Configuration and API support
 

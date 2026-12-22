@@ -1,8 +1,10 @@
 # Label migration audit
 
-Audit date: **2026-12-22**. This is a read-only audit; it does not approve or
-perform changes to labels, assignments, issue types, issue fields, Projects,
-workflows, or integrations.
+Initial audit date: **2026-12-22**. The inventory and recommendations below
+preserve the read-only audit snapshot. A separate, explicitly approved
+`bug`/`enhancement` label retirement was completed afterward and is recorded
+in [Approved label retirement](#approved-label-retirement-completed). No
+issue types, issue fields, Projects, workflows, or integrations were changed.
 
 ## Scope and method
 
@@ -17,7 +19,8 @@ were also paginated; GitHub's issues endpoint includes pull requests, which
 were counted separately. The audit inspected the candidate issue types and
 closure reasons, repository workflow and Dependabot configuration, relevant
 repository documentation, and live view filters for Projects #4 and #6.
-Project filters contain no `label:` selectors. No label writes were made.
+Project filters contain no `label:` selectors. The initial audit phase made
+no writes; the later approved label retirement is recorded below.
 
 | Repository | Labels | Open issues | Closed issues | Open PRs | Closed PRs |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -32,12 +35,13 @@ and closure reason **completed**. No issue was closed as Duplicate or Not
 planned. Closed pull requests are included in the label counts below; issue
 closure reasons do not replace labels that may be useful on pull requests.
 
-## Complete label inventory and usage
+## Pre-migration label inventory and usage snapshot
 
 Each usage cell is **I open/closed; PR open/closed**. `—` means the repository
 does not have that label; zero counts mean it exists but has no current
-assignment. Descriptions and colors are from the live repository labels. The
-18 shared labels have their canonical descriptions in `config/labels.yml`.
+assignment. Descriptions and colors are from the labels before the approved
+retirement. The 18 shared labels have their canonical descriptions in
+`config/labels.yml`.
 
 | Label | Color | Description | `.github` | `amped` | `dwmc-api` | `dwmc-client` | `portfolio` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -142,7 +146,7 @@ candidate labels. The central `config/labels.yml` still includes
 `duplicate` and `wontfix`; it is intentionally unchanged pending an explicit
 decision.
 
-## Validation results
+## Pre-migration validation results
 
 - Mike Farah `yq` **v4.55.1** parsed the canonical configuration; it contains
   18 labels. `bash -n` passed for both synchronization scripts, and
@@ -165,11 +169,15 @@ decision.
 
 ## Classification
 
+This classification records the initial audit. The `bug` and `enhancement`
+retirement it recommended is complete below; the `duplicate` and `wontfix`
+candidates remain unapproved.
+
 | Classification | Labels | Evidence and recommendation |
 | --- | --- | --- |
 | **KEEP** | `accessibility`, `performance`, `testing`, `refactor`, `technical-debt`, `breaking-change`, `deployment`, `ci/cd`, `ui/ux`, `nice-to-have`, `documentation`, `question`, `good first issue`, `help wanted`, `invalid` | These labels provide topical, contribution, or triage context not represented precisely by the reviewed native fields. `documentation` is used on issues with different Area values, confirming that the concepts are not interchangeable. `invalid` is not an exact native closure reason. |
 | **AUTOMATION** | `dependencies`, `security`, `github_actions`, `javascript` | Dependabot uses these labels on current bot PRs or explicitly requests them in `portfolio` configuration. `security` also has topical issue use. Preserve them; do not rename or delete while integration behavior is still relevant. |
-| **MIGRATE** | `bug`, `enhancement` | `bug` is assigned to one issue already typed Bug. `enhancement` spans both Feature and Task scopes. Prefer the native issue type for new issue classification; any change to existing assignments requires issue-by-issue review and explicit approval. Do not alter closed `amped#2`. |
+| **MIGRATE (completed)** | `bug`, `enhancement` | The approved migration removed both definitions from all five repositories and removed their seven assignments. Existing native issue types and issue states were preserved. |
 | **REMOVE CANDIDATE** | `duplicate`, `wontfix` | Both have zero current issue and PR assignments and overlap with native Duplicate and Not planned closure reasons for issues. This is only a candidate, not an approved deletion: the labels can also be used on PRs, the canonical config currently includes them, and historical label events were not exhaustively audited. |
 | **REVIEW** | — | No remaining label was classified REVIEW. Zero current usage alone is not evidence that a label is redundant. |
 
@@ -178,26 +186,99 @@ candidate would require a separately approved change to the canonical
 configuration and a separate, usage-checked deletion migration; removing a
 name from YAML alone would leave existing repository labels in place.
 
-## Proposed migration plan
+## Approved label retirement completed
 
-No migration is approved by this audit. If a separate migration is requested:
+The maintainer approved removal of the `bug` and `enhancement` definitions and
+their assignments on **2026-12-22**. Both definitions were present in all five
+approved repositories with the same original values:
 
-1. Review and approve the proposed semantics, including whether
-   `duplicate`/`wontfix` remain useful on pull requests.
-2. Recheck all current assignments, issue/PR timelines where historical
-   label events matter, workflow and Dependabot configuration, Project
-   filters, and documentation immediately before any write.
-3. For `bug` and `enhancement`, review each open issue's actual scope and
-   native type. Preserve the existing type and closed history; do not infer
-   Feature from `enhancement`.
-4. If approved, update only explicitly reviewed open issue assignments.
-   Never remove a PR label based on an issue type or closure reason.
-5. Only after an explicit decision, update the central configuration for
-   approved retirements. Run the normal dry-run and review its effects.
-   Label deletion is a distinct, separately approved operation; the normal
-   synchronization script will not perform it.
-6. Verify issue types, closure reasons, assignments, automation behavior,
-   and Project views after the approved migration.
+| Label | Original color | Original description |
+| --- | --- | --- |
+| `bug` | `D73A4A` | Something isn't working |
+| `enhancement` | `A2EEEF` | New feature or request |
+
+| Repository | Definitions deleted | Assignments removed |
+| --- | --- | --- |
+| `bastiegag/.github` | `bug`, `enhancement` | None |
+| `bastiegag/amped` | `bug`, `enhancement` | `enhancement` on issues #2, #4, #5, #6, #16, and #17 |
+| `bastiegag/dwmc-api` | `bug`, `enhancement` | None |
+| `bastiegag/dwmc-client` | `bug`, `enhancement` | `bug` on issue #4 |
+| `bastiegag/portfolio` | `bug`, `enhancement` | None |
+| **Total** | **10 definitions** | **7 assignments** |
+
+The issue assignments removed were:
+
+| Issue | Removed label | Native type retained | State and closure reason | Priority / Area / Effort retained |
+| --- | --- | --- | --- | --- |
+| [dwmc-client#4](https://github.com/bastiegag/dwmc-client/issues/4) | `bug` | Bug | Open; `reopened` | High / Infrastructure / S |
+| [amped#2](https://github.com/bastiegag/amped/issues/2) | `enhancement` | Task | Closed; `completed` | High / — / — |
+| [amped#4](https://github.com/bastiegag/amped/issues/4) | `enhancement` | Task | Open | High / Infrastructure / L |
+| [amped#5](https://github.com/bastiegag/amped/issues/5) | `enhancement` | Feature | Open | High / Design System / L |
+| [amped#6](https://github.com/bastiegag/amped/issues/6) | `enhancement` | Feature | Open | High / Design System / XL |
+| [amped#16](https://github.com/bastiegag/amped/issues/16) | `enhancement` | Task | Open | Low / Infrastructure / S |
+| [amped#17](https://github.com/bastiegag/amped/issues/17) | `enhancement` | Task | Open | Medium / Documentation / M |
+
+The native type was not changed on any issue. In particular, closed
+`amped#2` remains Task with its completed closure reason.
+
+Preflight confirmed that neither name is in `config/labels.yml`, and found no
+workflow, Dependabot, Project filter, or template dependency. The shared Bug
+Issue Form uses `type: bug` to set the **native issue type**; it has no
+`labels:` setting and remains unchanged. Repository Copilot instructions
+refer to native Bug/Feature/Task types or generically to relevant labels; no
+obsolete label-specific reference was found, so no repository-specific
+instruction was edited.
+
+The pre-migration snapshot was compared with the live state after deletion:
+
+- All 10 requested definitions are absent. The other 98 label definitions
+  across the five repositories are unchanged.
+- Only the seven listed assignments disappeared. Every other issue and PR
+  label assignment is unchanged.
+- All 18 issues' native types, states, and closure reasons are unchanged.
+- Priority, Area, and Effort values on all 18 issues are unchanged.
+- Status and Phase values on all 18 items in Projects #4 and #6 are unchanged.
+- No PR label assignment, Dependabot configuration, workflow, template,
+  Project filter, or repository-specific Copilot instruction was changed.
+
+## Final validation results
+
+- The five approved repositories now have 19, 19, 21, 20, and 19 labels,
+  respectively (98 total). Neither `bug` nor `enhancement` exists in any of
+  them.
+- `./scripts/sync-labels.sh --all --dry-run` reported 144 unchanged canonical
+  labels, 17 preserved repository-specific labels, 3 archived/legacy
+  exclusions, and 0 failures. In the five approved repositories it reported
+  90 unchanged and 8 preserved, with no creates or updates. The broader
+  existing label-sync scope still preserves the two labels in other
+  repositories; they were not part of this approved deletion.
+- `./scripts/sync-copilot-instructions.sh --all --dry-run` reported 5
+  eligible and unchanged repositories, 0 proposed changes, 0 recognized
+  conflicts, and 0 errors.
+- The mocked Copilot synchronization test suite passed. No separate mocked
+  label-synchronization test suite exists; the label script was validated
+  with its read-only dry-run.
+- Bash syntax passed for both synchronizers. Mike Farah `yq` validated all
+  18 canonical labels, confirmed neither retired name is in the configuration,
+  validated the five-repository Copilot allowlist, and parsed all three
+  Issue Forms. The Issue Forms and PR template are tracked, and
+  `git diff --check` passed.
+
+## Plan for remaining removal candidates
+
+The `duplicate` and `wontfix` labels remain in the canonical configuration
+and in all five repositories. Their deletion is **not approved** by this
+migration. If separately requested:
+
+1. Review whether either label is used or needed on pull requests; native
+   issue closure reasons do not replace PR labels.
+2. Recheck assignments and historical label events, workflow and Dependabot
+   configuration, Project filters, and documentation immediately before any
+   change.
+3. Obtain explicit approval, then update the canonical configuration and
+   handle deletion as a separate operation. The normal synchronization
+   script does not delete labels.
+4. Verify other labels, assignments, issue metadata, and Project state.
 
 ## Risks and limitations
 
@@ -215,5 +296,6 @@ No migration is approved by this audit. If a separate migration is requested:
 - GitHub returned transient HTTP 503 errors during a burst of read-only
   requests. Sequential retries succeeded for the complete label/assignment
   inventory and the inspected configuration; no data was written.
-- No migration, deletion, or assignment change is authorized. Explicit
-  maintainer approval and a fresh pre-change audit are required.
+- The approved `bug`/`enhancement` retirement is complete. Any migration or
+  deletion of the remaining `duplicate`/`wontfix` candidates requires
+  separate explicit approval and a fresh pre-change audit.

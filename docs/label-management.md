@@ -71,13 +71,14 @@ Use native GitHub metadata for issue type, priority, area, effort, status, and m
 
 Before any approved migration, inventory where the old labels are used, decide how each maps to native metadata, review automations and integrations that depend on the names, and agree on a rollout for existing issues and pull requests. Carry out any label deletion or rename only in a separately reviewed, explicitly approved migration—not through this synchronization script.
 
-The read-only audit of all labels, assignments, workflow and Dependabot
-references, and Project filters in the five opted-in repositories is recorded
-in [`label-migration.md`](label-migration.md). It identifies `bug` and
-`enhancement` as issue-by-issue migration candidates, and `duplicate` and
-`wontfix` as unapproved removal candidates. No labels or assignments were
-changed. Review that audit and obtain explicit approval before any migration
-or deletion.
+The read-only audit and the separately approved retirement of `bug` and
+`enhancement` from the five opted-in repositories are recorded in
+[`label-migration.md`](label-migration.md). Native Bug replaces the former
+`bug` label. Native Feature or Task replaces `enhancement`, according to the
+issue's scope. Ten definitions and seven assignments were removed; all other
+labels and assignments were verified unchanged. `duplicate` and `wontfix`
+remain in the canonical configuration and repositories pending a separate
+review and explicit approval. The normal synchronizer does not delete labels.
 
 ## Limitations
 
