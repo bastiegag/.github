@@ -82,9 +82,39 @@ repository-specific validation and architecture requirements that must stay
 local; general principles may overlap, but no repository-specific content
 should be removed as part of this adoption.
 
-No synchronization, branch creation, or pull request in another repository
-has been performed. The dry-run report requires explicit approval before any
-`--apply` operation.
+## Approved rollout status
+
+The approved fresh dry-run matched the report above. Apply mode prepared one
+separate pull request for each of the eight proposed repositories. The
+central `.github` repository was unchanged; both archived legacy repositories
+remained excluded.
+
+All eight pull requests are open, not merged, and have auto-merge disabled.
+Remote validation confirmed each targets the expected default branch and
+changes only `.github/copilot-instructions.md`. For existing files, the
+unmanaged bytes match the default-branch version and the managed block matches
+`config/copilot-common.md` exactly, with one correctly ordered marker pair.
+For new files, the file contains only the shared block and one marker pair.
+
+| Repository | Pull request | Change | Instruction preservation | Validation and conflicts |
+| --- | --- | --- | --- | --- |
+| `amped` | [#18](https://github.com/bastiegag/amped/pull/18) | Insert | Existing repository guidance preserved byte-for-byte. | Passed; no conflicts detected. |
+| `bastiegag` | [#1](https://github.com/bastiegag/bastiegag/pull/1) | Create | No prior repository instruction file. | Passed; one valid shared section. |
+| `dwmc` | [#16](https://github.com/bastiegag/dwmc/pull/16) | Create | No prior repository instruction file. | Passed; one valid shared section. |
+| `dwmc-api` | [#9](https://github.com/bastiegag/dwmc-api/pull/9) | Insert | Backend architecture, database migration safety, and API guidance preserved byte-for-byte. | Passed; no conflicts detected. |
+| `dwmc-client` | [#6](https://github.com/bastiegag/dwmc-client/pull/6) | Insert | Frontend architecture, accessibility, API/state ownership, and validation guidance preserved byte-for-byte. | Passed; no conflicts detected. |
+| `formtastic` | [#3](https://github.com/bastiegag/formtastic/pull/3) | Create | No prior repository instruction file. | Passed; one valid shared section. |
+| `portfolio` | [#3](https://github.com/bastiegag/portfolio/pull/3) | Insert | All 294 lines of repository-specific React/TypeScript, security, architecture, and validation guidance preserved byte-for-byte. | Passed; manual review found no semantic conflict; existing validation requirements remain local. |
+| `sushikiriz` | [#2](https://github.com/bastiegag/sushikiriz/pull/2) | Create | No prior repository instruction file. | Passed; one valid shared section. |
+
+The synchronizer's conflict scan is heuristic; reviewers should still read
+the complete diff and preserve all local architecture, security,
+accessibility, and validation requirements. No application code, issues,
+labels, Projects, workflows, or default branches were changed. These
+repositories are **not yet synchronized**: review and merge each pull request
+through its repository's normal process, then run a fresh `--all --dry-run`.
+Do not declare completion until that dry-run reports every eligible
+repository unchanged and no unexpected skips or conflicts.
 
 ## Synchronization
 
