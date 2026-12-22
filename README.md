@@ -1,6 +1,6 @@
 # Shared GitHub conventions
 
-This public repository is the home for reusable GitHub conventions and lightweight repository-management tools across `bastiegag`'s personal repositories. It provides shared default Issue Forms, centralized label configuration, and a GitHub CLI script that previews or synchronizes those labels.
+This public repository is the home for reusable GitHub conventions and lightweight repository-management tools across `bastiegag`'s personal repositories. It provides shared default Issue Forms and a pull request template, centralized label configuration, and Copilot instruction guidance with opt-in synchronization tooling.
 
 GitHub does **not** automatically inherit repository labels from this `.github` repository. Use the provided script to synchronize labels explicitly. Repository-specific labels remain supported and are preserved.
 
@@ -10,8 +10,12 @@ GitHub does **not** automatically inherit repository labels from this `.github` 
 - `.github/ISSUE_TEMPLATE/` — shared Bug, Feature, and Task Issue Forms.
 - `.github/PULL_REQUEST_TEMPLATE.md` — shared pull request description template.
 - `config/labels.yml` — the source of truth for shared labels.
+- `config/copilot-common.md` — technology-independent shared Copilot guidance.
 - `scripts/sync-labels.sh` — safe, opt-in label synchronization via GitHub CLI.
+- `scripts/sync-copilot-instructions.sh` — dry-run-first Copilot instruction synchronization that prepares reviewable pull requests.
+- `tests/sync-copilot-instructions.test.sh` — mocked CLI tests for the instruction synchronizer.
 - `docs/label-management.md` — usage, behavior, and migration guidance.
+- `docs/copilot-management.md` — Copilot instruction architecture, repository audit, synchronization, and adoption guidance.
 - `docs/issue-management.md` — native issue type conventions and migration record.
 - `docs/issue-templates.md` — shared Issue Forms, inheritance, and adoption guidance.
 - `docs/pull-request-management.md` — shared pull request conventions, lifecycle, and inheritance audit.
@@ -51,6 +55,39 @@ After reviewing the report, apply explicitly:
 Dry-run is the default; the script never writes to GitHub without `--apply`. To initialize shared labels on a new personal repository, create that repository separately, preview it with `--repo OWNER/REPOSITORY --dry-run`, then apply only after reviewing the output. Synchronization never creates repositories.
 
 See [docs/label-management.md](docs/label-management.md) for detailed examples, guarantees, and limitations.
+
+## Shared Copilot instructions
+
+Copilot instructions in this repository are not automatically inherited by
+other repositories. The shared source is `config/copilot-common.md`; the
+synchronizer preserves repository-specific instructions outside explicit
+managed-section markers.
+
+Preview the complete personal-repository report before proposing any changes:
+
+```sh
+./scripts/sync-copilot-instructions.sh --all --dry-run
+./scripts/sync-copilot-instructions.sh --repo bastiegag/dwmc-client --dry-run
+```
+
+Dry-run is the default. Applying requires explicit approval of the report and
+creates a dedicated branch and reviewable pull request; it never writes
+directly to another repository's default branch:
+
+```sh
+./scripts/sync-copilot-instructions.sh --repo OWNER/REPOSITORY --apply
+```
+
+Run the shell and mocked-CLI checks with:
+
+```sh
+bash -n scripts/sync-copilot-instructions.sh tests/sync-copilot-instructions.test.sh
+bash tests/sync-copilot-instructions.test.sh
+```
+
+See [docs/copilot-management.md](docs/copilot-management.md) for the audit,
+managed-section rules, safety behavior, Copilot instruction mechanisms, and
+future repository adoption steps.
 
 ## Issue type conventions
 
