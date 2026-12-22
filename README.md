@@ -11,6 +11,7 @@ GitHub does **not** automatically inherit repository labels from this `.github` 
 - `.github/PULL_REQUEST_TEMPLATE.md` — shared pull request description template.
 - `config/labels.yml` — the source of truth for shared labels.
 - `config/copilot-common.md` — technology-independent shared Copilot guidance.
+- `config/copilot-repositories.yml` — explicit opt-in allowlist for Copilot instruction synchronization.
 - `scripts/sync-labels.sh` — safe, opt-in label synchronization via GitHub CLI.
 - `scripts/sync-copilot-instructions.sh` — dry-run-first Copilot instruction synchronization that prepares reviewable pull requests.
 - `tests/sync-copilot-instructions.test.sh` — mocked CLI tests for the instruction synchronizer.
@@ -63,6 +64,21 @@ other repositories. The shared source is `config/copilot-common.md`; the
 synchronizer preserves repository-specific instructions outside explicit
 managed-section markers.
 
+Synchronization is limited to repositories explicitly listed in
+`config/copilot-repositories.yml`: `.github`, `amped`, `dwmc-api`,
+`dwmc-client`, and `portfolio`. All other repositories are excluded by
+default, including in `--repo` mode. Add a future repository to the allowlist
+in a reviewed change before synchronizing it. This scope policy applies only
+to Copilot instruction synchronization; it does not change label
+synchronization.
+
+The first rollout PRs for `amped`, `dwmc-api`, `dwmc-client`, and `portfolio`
+have merged. Out-of-scope PRs for `bastiegag`, `formtastic`, and `sushikiriz`
+were closed. `bastiegag/dwmc#16` remains open because GitHub blocks writes to
+the archived repository. The current allowlisted dry-run reports five
+eligible and unchanged repositories; see
+[the rollout record](docs/copilot-management.md).
+
 Preview the complete personal-repository report before proposing any changes:
 
 ```sh
@@ -77,6 +93,9 @@ directly to another repository's default branch:
 ```sh
 ./scripts/sync-copilot-instructions.sh --repo OWNER/REPOSITORY --apply
 ```
+
+The script uses the already-required Mike Farah `yq` v4 parser to validate the
+allowlist.
 
 Run the shell and mocked-CLI checks with:
 

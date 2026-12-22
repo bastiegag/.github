@@ -2,14 +2,30 @@
 set -u
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-SYNC_SCRIPT="$ROOT/scripts/sync-copilot-instructions.sh"
-COMMON_FILE="$ROOT/config/copilot-common.md"
+SOURCE_SYNC_SCRIPT="$ROOT/scripts/sync-copilot-instructions.sh"
+SOURCE_COMMON_FILE="$ROOT/config/copilot-common.md"
+SOURCE_ALLOWLIST_FILE="$ROOT/config/copilot-repositories.yml"
 TMP_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/copilot-instructions-test.XXXXXX")
+TEST_ROOT="$TMP_ROOT/repository"
+SYNC_SCRIPT="$TEST_ROOT/scripts/sync-copilot-instructions.sh"
+COMMON_FILE="$TEST_ROOT/config/copilot-common.md"
+ALLOWLIST_FILE="$TEST_ROOT/config/copilot-repositories.yml"
 MOCK_BIN="$TMP_ROOT/bin"
 MOCK_STATE="$TMP_ROOT/state"
 MOCK_LOG="$TMP_ROOT/gh.log"
 OUTPUT="$TMP_ROOT/output"
-mkdir -p "$MOCK_BIN" "$MOCK_STATE"
+mkdir -p "$MOCK_BIN" "$MOCK_STATE" "$TEST_ROOT/scripts" "$TEST_ROOT/config"
+cp "$SOURCE_SYNC_SCRIPT" "$SYNC_SCRIPT"
+cp "$SOURCE_COMMON_FILE" "$COMMON_FILE"
+cat >"$ALLOWLIST_FILE" <<'YAML'
+repositories:
+  - bastiegag/conflict-repo
+  - bastiegag/insert-repo
+  - bastiegag/new-repo
+  - bastiegag/managed-repo
+  - bastiegag/malformed-repo
+  - bastiegag/unchanged-repo
+YAML
 trap 'rm -rf "$TMP_ROOT"' EXIT HUP INT TERM
 
 fail() {
@@ -85,6 +101,8 @@ if [[ "$args" == *"--paginate"* ]]; then
   printf 'bastiegag/managed-repo\tbastiegag\tfalse\tfalse\n'
   printf 'bastiegag/malformed-repo\tbastiegag\tfalse\tfalse\n'
   printf 'bastiegag/unchanged-repo\tbastiegag\tfalse\tfalse\n'
+  printf 'bastiegag/future-repo\tbastiegag\tfalse\tfalse\n'
+  printf 'bastiegag/not-opted-in\tbastiegag\tfalse\tfalse\n'
   printf 'bastiegag/archived-repo\tbastiegag\ttrue\tfalse\n'
   printf 'bastiegag/fork-repo\tbastiegag\tfalse\ttrue\n'
   printf 'bastiegag/example-legacy\tbastiegag\tfalse\tfalse\n'
@@ -206,6 +224,7 @@ printf '%s\n' 'Repository-specific instructions remain here.' \
   printf '%s\n' 'Local repository-specific details.'
   printf '\n'
   printf '%s\n' '<!-- BEGIN SHARED COPILOT INSTRUCTIONS -->'
+  printf '\n'
   cat "$COMMON_FILE"
   printf '%s\n' '<!-- END SHARED COPILOT INSTRUCTIONS -->'
 } >"$MOCK_STATE/unchanged-repo/copilot-instructions.md"
@@ -218,6 +237,21 @@ printf '%s\n' 'Repository-specific instructions remain here.' \
   printf '%s\n' 'second section'
 } >"$MOCK_STATE/malformed-repo/copilot-instructions.md"
 
+printf '%s\n' '--- canonical allowlist configuration ---'
+EXPECTED_ALLOWLIST="$TMP_ROOT/expected-allowlist"
+ACTUAL_ALLOWLIST="$TMP_ROOT/actual-allowlist"
+printf '%s\n' \
+  'bastiegag/.github' \
+  'bastiegag/amped' \
+  'bastiegag/dwmc-api' \
+  'bastiegag/dwmc-client' \
+  'bastiegag/portfolio' >"$EXPECTED_ALLOWLIST"
+yq -r '.repositories[]' "$SOURCE_ALLOWLIST_FILE" >"$ACTUAL_ALLOWLIST" \
+  || fail 'canonical allowlist should parse'
+if ! cmp -s "$EXPECTED_ALLOWLIST" "$ACTUAL_ALLOWLIST"; then
+  fail 'canonical allowlist must contain only the five approved repositories'
+fi
+
 printf '%s\n' '--- argument validation ---'
 expect_failure
 assert_contains "$OUTPUT" 'Specify --all or --repo'
@@ -229,6 +263,24 @@ expect_failure --repo bastiegag/dwmc-client --apply --dry-run
 assert_contains "$OUTPUT" 'Specify only one of --dry-run and --apply'
 run_sync --help >"$OUTPUT" 2>&1 || fail '--help should succeed'
 assert_contains "$OUTPUT" 'Usage:'
+
+printf '%s\n' '--- missing and invalid allowlist configuration ---'
+mv "$ALLOWLIST_FILE" "$TMP_ROOT/allowlist.backup"
+expect_failure --all --dry-run
+assert_contains "$OUTPUT" 'Copilot repository allowlist not found'
+mv "$TMP_ROOT/allowlist.backup" "$ALLOWLIST_FILE"
+printf '%s\n' 'repositories:' '  - not-an-owner/repository' >"$ALLOWLIST_FILE"
+expect_failure --all --dry-run
+assert_contains "$OUTPUT" 'Invalid Copilot repository allowlist'
+cat >"$ALLOWLIST_FILE" <<'YAML'
+repositories:
+  - bastiegag/conflict-repo
+  - bastiegag/insert-repo
+  - bastiegag/new-repo
+  - bastiegag/managed-repo
+  - bastiegag/malformed-repo
+  - bastiegag/unchanged-repo
+YAML
 
 printf '%s\n' '--- missing dependency ---'
 NO_GH_PATH="$TMP_ROOT/no-gh-path"
@@ -246,13 +298,15 @@ assert_contains "$MOCK_LOG" '--paginate'
 assert_contains "$OUTPUT" '[CREATE] .github/copilot-instructions.md'
 assert_contains "$OUTPUT" '[INSERT] .github/copilot-instructions.md'
 assert_contains "$OUTPUT" '[UPDATE] .github/copilot-instructions.md'
-assert_contains "$OUTPUT" '[UNCHANGED] Managed instructions already match the shared source.'
+assert_contains "$OUTPUT" '[UNCHANGED] Managed instruction text matches; boundary blank-line formatting is preserved.'
 assert_contains "$OUTPUT" 'Malformed or duplicate managed-section markers'
 assert_contains "$OUTPUT" '[POTENTIAL CONFLICT - MANUAL REVIEW]'
 assert_contains "$OUTPUT" '[DUPLICATE - PRESERVED]'
-assert_contains "$OUTPUT" '[EXCLUDE] bastiegag/archived-repo - archived'
-assert_contains "$OUTPUT" '[EXCLUDE] bastiegag/fork-repo - fork'
-assert_contains "$OUTPUT" '[EXCLUDE] bastiegag/example-legacy - legacy repository'
+assert_contains "$OUTPUT" '[EXCLUDE] bastiegag/archived-repo - archived, not opted into Copilot instruction synchronization'
+assert_contains "$OUTPUT" '[EXCLUDE] bastiegag/fork-repo - fork, not opted into Copilot instruction synchronization'
+assert_contains "$OUTPUT" '[EXCLUDE] bastiegag/example-legacy - legacy repository, not opted into Copilot instruction synchronization'
+assert_contains "$OUTPUT" '[EXCLUDE] bastiegag/future-repo - not opted into Copilot instruction synchronization'
+assert_contains "$OUTPUT" '[EXCLUDE] bastiegag/not-opted-in - not opted into Copilot instruction synchronization'
 assert_not_contains "$OUTPUT" 'bastiegag/dwmc-api-legacy'
 if grep -E -- '--method (POST|PUT)|pr create' "$MOCK_LOG" >/dev/null 2>&1; then
   fail 'dry-run must not write or create pull requests'
@@ -266,6 +320,16 @@ assert_contains "$OUTPUT" 'Repository: bastiegag/insert-repo'
 assert_contains "$OUTPUT" '[INSERT]'
 if grep -E -- '--method (POST|PUT)|pr create' "$MOCK_LOG" >/dev/null 2>&1; then
   fail 'single-repo dry-run must not write or create pull requests'
+fi
+
+: >"$MOCK_LOG"
+run_sync --repo bastiegag/future-repo --apply >"$OUTPUT" 2>&1 || fail 'unlisted single repo should be safely excluded'
+assert_contains "$OUTPUT" 'not opted into Copilot instruction synchronization'
+if grep -E -- '--method (POST|PUT)|pr create' "$MOCK_LOG" >/dev/null 2>&1; then
+  fail 'an unlisted repository must not be modified'
+fi
+if grep -F 'contents/.github/copilot-instructions.md' "$MOCK_LOG" >/dev/null 2>&1; then
+  fail 'an unlisted repository must not be read for instructions or modified'
 fi
 
 printf '%s\n' '--- mocked apply and managed-content preservation ---'

@@ -34,21 +34,46 @@ instructions require repository-level adoption. The shared Issue Forms and
 pull request template use the community health file mechanism, but this
 instruction system is explicit synchronization.
 
-## Existing repository audit
+## Opt-in repository scope
 
-The read-only audit covered nine active, non-forked personal repositories.
-Archived repositories and names ending in `-legacy` were excluded. The
-repository tree audit found no `AGENTS.md` files or path-specific
-`.github/instructions/**/*.instructions.md` files in eligible repositories.
-The existing instruction file sizes below are the initial audit baseline,
-before the shared section was added to this central repository.
+Synchronization eligibility is controlled by
+[`config/copilot-repositories.yml`](../config/copilot-repositories.yml), not
+by repository activity. Only these five repositories are opted in:
+
+- `bastiegag/.github`
+- `bastiegag/amped`
+- `bastiegag/dwmc-api`
+- `bastiegag/dwmc-client`
+- `bastiegag/portfolio`
+
+The script still discovers repositories with paginated GitHub CLI requests
+so it can report exclusions, but `--all` only synchronizes allowlisted
+repositories. `--repo` applies the same allowlist check. Non-allowlisted
+repositories are excluded by default. Existing safeguards also exclude
+archived repositories, forks, legacy names, and repositories outside the
+`bastiegag` owner scope.
+
+Add a future repository to the allowlist through a reviewed change before
+using either synchronization mode. Mike Farah `yq` v4 validates the
+configuration; an invalid or missing allowlist stops the script before any
+GitHub mutation. This allowlist is specific to Copilot instructions and does
+not affect `scripts/sync-labels.sh`.
+
+## Historical repository audit
+
+The original read-only audit covered nine then-active, non-forked personal
+repositories before the allowlist was established. The repository tree audit
+found no `AGENTS.md` files or path-specific
+`.github/instructions/**/*.instructions.md` files. The existing instruction
+file sizes below are the initial audit baseline, before the shared section
+was added to this central repository.
 
 | Repository | Existing repository-wide instructions | Repository-specific guidance |
 | --- | --- | --- |
 | `.github` | Yes; 6,539 bytes, 56 lines | Shared GitHub conventions and Project/issue/PR workflows. |
 | `amped` | Yes; 1,814 bytes, 12 lines | Component library conventions, accessibility, workspace checks, builds, and manual validation. |
 | `bastiegag` | No | None found. |
-| `dwmc` | No | Issue tracking is disabled; no repository-wide Copilot instructions found. |
+| `dwmc` | No | Issue tracking is disabled; no repository-wide Copilot instructions found. The repository is now archived. |
 | `dwmc-api` | Yes; 5,492 bytes, 86 lines | Backend boundaries, database migration safety, cross-repository alignment, tests, and documentation. |
 | `dwmc-client` | Yes; 3,800 bytes, 74 lines | Frontend architecture, API/state ownership, accessibility, tests, and `npm run validate`. |
 | `formtastic` | No | None found. |
@@ -58,7 +83,9 @@ before the shared section was added to this central repository.
 `dwmc-api-legacy` and `dwmc-client-legacy` are archived and excluded. Their
 legacy instructions are not candidates for synchronization.
 
-The post-publication live dry-run covered all nine eligible repositories:
+The initial, unrestricted rollout dry-run covered all nine then-active
+repositories. This is historical; the current allowlist and current dry-run
+are recorded below.
 
 | Repository | Proposed action | Proposed file size |
 | --- | --- | ---: |
@@ -82,39 +109,49 @@ repository-specific validation and architecture requirements that must stay
 local; general principles may overlap, but no repository-specific content
 should be removed as part of this adoption.
 
-## Approved rollout status
+## Rollout and pull request status
 
-The approved fresh dry-run matched the report above. Apply mode prepared one
-separate pull request for each of the eight proposed repositories. The
-central `.github` repository was unchanged; both archived legacy repositories
-remained excluded.
+The original rollout prepared eight PRs before the explicit allowlist was
+introduced. The four opted-in repository PRs have since merged. This scope
+refinement did not merge any PRs:
 
-All eight pull requests are open, not merged, and have auto-merge disabled.
-Remote validation confirmed each targets the expected default branch and
-changes only `.github/copilot-instructions.md`. For existing files, the
-unmanaged bytes match the default-branch version and the managed block matches
-`config/copilot-common.md` exactly, with one correctly ordered marker pair.
-For new files, the file contains only the shared block and one marker pair.
+| Repository | PR | Current state | Scope action |
+| --- | --- | --- | --- |
+| `amped` | [#18](https://github.com/bastiegag/amped/pull/18) | Merged | Preserved; repository remains opted in. |
+| `bastiegag` | [#1](https://github.com/bastiegag/bastiegag/pull/1) | Closed, unmerged | Closed with an out-of-scope explanation; branch was not deleted. |
+| `dwmc` | [#16](https://github.com/bastiegag/dwmc/pull/16) | Open, unmerged | Repository is now archived/read-only. GitHub rejected both the close and comment operations; no branch was deleted. |
+| `dwmc-api` | [#9](https://github.com/bastiegag/dwmc-api/pull/9) | Merged | Preserved; repository remains opted in. |
+| `dwmc-client` | [#6](https://github.com/bastiegag/dwmc-client/pull/6) | Merged | Preserved; repository remains opted in. |
+| `formtastic` | [#3](https://github.com/bastiegag/formtastic/pull/3) | Closed, unmerged | Closed with an out-of-scope explanation; branch was not deleted. |
+| `portfolio` | [#3](https://github.com/bastiegag/portfolio/pull/3) | Merged | Preserved; repository remains opted in. |
+| `sushikiriz` | [#2](https://github.com/bastiegag/sushikiriz/pull/2) | Closed, unmerged | Closed with an out-of-scope explanation; branch was not deleted. |
 
-| Repository | Pull request | Change | Instruction preservation | Validation and conflicts |
-| --- | --- | --- | --- | --- |
-| `amped` | [#18](https://github.com/bastiegag/amped/pull/18) | Insert | Existing repository guidance preserved byte-for-byte. | Passed; no conflicts detected. |
-| `bastiegag` | [#1](https://github.com/bastiegag/bastiegag/pull/1) | Create | No prior repository instruction file. | Passed; one valid shared section. |
-| `dwmc` | [#16](https://github.com/bastiegag/dwmc/pull/16) | Create | No prior repository instruction file. | Passed; one valid shared section. |
-| `dwmc-api` | [#9](https://github.com/bastiegag/dwmc-api/pull/9) | Insert | Backend architecture, database migration safety, and API guidance preserved byte-for-byte. | Passed; no conflicts detected. |
-| `dwmc-client` | [#6](https://github.com/bastiegag/dwmc-client/pull/6) | Insert | Frontend architecture, accessibility, API/state ownership, and validation guidance preserved byte-for-byte. | Passed; no conflicts detected. |
-| `formtastic` | [#3](https://github.com/bastiegag/formtastic/pull/3) | Create | No prior repository instruction file. | Passed; one valid shared section. |
-| `portfolio` | [#3](https://github.com/bastiegag/portfolio/pull/3) | Insert | All 294 lines of repository-specific React/TypeScript, security, architecture, and validation guidance preserved byte-for-byte. | Passed; manual review found no semantic conflict; existing validation requirements remain local. |
-| `sushikiriz` | [#2](https://github.com/bastiegag/sushikiriz/pull/2) | Create | No prior repository instruction file. | Passed; one valid shared section. |
+`dwmc#16` remains an out-of-scope open PR solely because GitHub prevents
+writes to the archived repository. No merge or cleanup was attempted. If
+closure remains necessary, it requires a separately approved action after
+GitHub permits repository writes. The allowlist does not include `dwmc`.
 
-The synchronizer's conflict scan is heuristic; reviewers should still read
-the complete diff and preserve all local architecture, security,
-accessibility, and validation requirements. No application code, issues,
-labels, Projects, workflows, or default branches were changed. These
-repositories are **not yet synchronized**: review and merge each pull request
-through its repository's normal process, then run a fresh `--all --dry-run`.
-Do not declare completion until that dry-run reports every eligible
-repository unchanged and no unexpected skips or conflicts.
+The fresh allowlist-scoped live dry-run reports:
+
+| Eligible repository | Default-branch result |
+| --- | --- |
+| `.github` | Unchanged; managed content exactly matches the source. |
+| `amped` | Unchanged; source text matches, preserving existing boundary blank-line formatting. |
+| `dwmc-api` | Unchanged; source text matches, preserving existing boundary blank-line formatting. |
+| `dwmc-client` | Unchanged; source text matches, preserving existing boundary blank-line formatting. |
+| `portfolio` | Unchanged; managed content exactly matches the source. |
+
+**Current totals:** 5 eligible, 5 unchanged, 0 proposed, 0 skipped, 0
+recognized conflicts, and 0 API errors. Six discovered repositories were
+excluded: four because they are not opted in (including archived `dwmc`), and
+two archived legacy repositories. No Copilot instruction changes are pending
+on the five eligible default branches.
+
+Boundary-only blank lines inside an existing valid managed section do not
+cause formatting-only updates. The synchronizer compares the managed text
+after trimming blank lines at the section boundaries and confirms unmanaged
+content is unchanged. This preserves existing merged instructions while
+still detecting substantive differences from `config/copilot-common.md`.
 
 ## Synchronization
 
@@ -122,10 +159,12 @@ Requirements:
 
 - Bash 3.2 or newer (the macOS system Bash is supported).
 - GitHub CLI (`gh`), authenticated as `bastiegag`.
+- Mike Farah `yq` version 4.x to validate and read the repository allowlist.
 - Standard macOS or Linux utilities: `awk`, `grep`, `sed`, `wc`, `base64`,
   `tr`, `tail`, `od`, `mktemp`, `cmp`, `cp`, `cat`, and `dirname`.
 
-No YAML parser or other package dependency is required.
+`yq` v4 is already required by the shared label tooling; no additional
+dependency is introduced.
 
 Preview all eligible repositories or one repository:
 
@@ -136,10 +175,11 @@ Preview all eligible repositories or one repository:
 
 Dry-run is the default. It reads repository metadata and instruction files,
 reports proposed sizes and actions, and never creates branches or pull
-requests. Repository discovery uses paginated GitHub CLI requests and
-excludes archived repositories, forks, and names ending in `-legacy`.
-Single-repository mode verifies that the repository belongs to `bastiegag`
-and applies the same eligibility checks.
+requests. Repository discovery uses paginated GitHub CLI requests. The
+allowlist is applied in both modes; non-opted-in repositories are reported as
+excluded. Archived repositories, forks, legacy names, and repositories
+outside the `bastiegag` owner scope remain excluded as well. A direct
+`--repo` request does not override the allowlist.
 
 Only after reviewing and explicitly approving the report may maintainers
 prepare changes:
@@ -149,15 +189,16 @@ prepare changes:
 ./scripts/sync-copilot-instructions.sh --all --apply
 ```
 
-Apply mode creates a dedicated `copilot/sync-shared-instructions` branch from
-the repository's default branch, updates only `.github/copilot-instructions.md`,
-and opens a reviewable pull request. It never writes to the default branch,
-merges a pull request, force-pushes, overwrites an existing branch, or changes
-other files. If the branch already exists, the repository is skipped. Review
-and merge the resulting pull request using the target repository's normal
-rules. If an update or PR creation fails after branch creation, the script
-reports the failure and leaves the branch for manual inspection; it does not
-clean up remote branches automatically.
+Apply mode only processes opted-in repositories. It creates a dedicated
+`copilot/sync-shared-instructions` branch from the repository's default
+branch, updates only `.github/copilot-instructions.md`, and opens a reviewable
+pull request. It never writes to the default branch, merges a pull request,
+force-pushes, overwrites an existing branch, or changes other files. If the
+branch already exists, the repository is skipped. Review and merge the
+resulting pull request using the target repository's normal rules. If an
+update or PR creation fails after branch creation, the script reports the
+failure and leaves the branch for manual inspection; it does not clean up
+remote branches automatically.
 
 Previewing requires GitHub CLI authentication and read access to repository
 metadata and contents. Applying requires the permissions needed to create a
@@ -217,11 +258,14 @@ For a new personal repository:
 
 1. Create the repository independently and add any necessary local
    architecture, security, and validation guidance.
-2. Run the single-repository dry-run and inspect the complete report.
-3. Obtain explicit approval before using `--apply`.
-4. Review the generated pull request, especially its managed section and
+2. Explicitly add `OWNER/REPOSITORY` to
+   `config/copilot-repositories.yml` in a reviewed change. Do not rely on
+   activity or `--repo` to opt it in.
+3. Run the single-repository dry-run and inspect the complete report.
+4. Obtain explicit approval before using `--apply`.
+5. Review the generated pull request, especially its managed section and
    interaction with local guidance, before merging.
-5. Keep later repository-specific additions outside the managed markers.
+6. Keep later repository-specific additions outside the managed markers.
 
 Do not delete or rewrite local instructions simply because they overlap with
 the shared guidance. Propose cleanup separately and review it with the
@@ -238,11 +282,13 @@ bash -n scripts/sync-copilot-instructions.sh tests/sync-copilot-instructions.tes
 bash tests/sync-copilot-instructions.test.sh
 ```
 
-The tests cover argument validation, missing dependencies, repository
-filtering, create/insert/update/unchanged behavior, malformed markers,
-managed-content preservation, conflict isolation, dry-run safety, branch
-collision safety, mocked apply behavior, and API failures. A real
-`--all --dry-run` should be reviewed before any synchronization is approved.
+The tests cover the canonical allowlist, allowlisted and non-allowlisted
+repositories in both modes, new repositories excluded by default, archive,
+fork, and legacy exclusions, missing and invalid configuration, create,
+insert, update, and unchanged behavior, malformed markers, managed-content
+preservation, conflict isolation, dry-run safety, branch collision safety,
+mocked apply behavior, and API failures. A real `--all --dry-run` should be
+reviewed before any synchronization is approved.
 
 ## References
 

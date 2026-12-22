@@ -111,6 +111,16 @@ The canonical shared Copilot guidance is in `config/copilot-common.md`.
 Repository-level Copilot instructions are not automatically inherited; use
 [`docs/copilot-management.md`](../docs/copilot-management.md) and the
 dry-run-first `scripts/sync-copilot-instructions.sh` for explicit adoption.
+Only repositories in `config/copilot-repositories.yml` are eligible:
+`.github`, `amped`, `dwmc-api`, `dwmc-client`, and `portfolio`. Do not
+synchronize another repository until it has been explicitly added to that
+allowlist. This policy does not change label synchronization.
+The initial rollout PRs for the four opted-in repositories have merged.
+Out-of-scope PRs for `bastiegag`, `formtastic`, and `sushikiriz` are closed;
+`bastiegag/dwmc#16` remains open because its repository is archived and
+GitHub blocks writes. Do not attempt to bypass that restriction or delete
+branches. The latest allowlisted dry-run reports all five eligible
+repositories unchanged.
 Do not synchronize to other repositories until the full dry-run report has
 been reviewed and explicitly approved. The synchronizer preserves content
 outside the managed markers and prepares reviewable pull requests rather than

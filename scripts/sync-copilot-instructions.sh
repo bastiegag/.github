@@ -5,6 +5,7 @@ set -u
 OWNER="bastiegag"
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 COMMON_FILE="$SCRIPT_DIR/../config/copilot-common.md"
+ALLOWLIST_FILE="$SCRIPT_DIR/../config/copilot-repositories.yml"
 INSTRUCTIONS_PATH=".github/copilot-instructions.md"
 BEGIN_MARKER="<!-- BEGIN SHARED COPILOT INSTRUCTIONS -->"
 END_MARKER="<!-- END SHARED COPILOT INSTRUCTIONS -->"
@@ -93,9 +94,30 @@ if [ "$TARGET_MODE" = "repo" ]; then
   esac
 fi
 
-for command_name in gh awk grep sed wc base64 tr tail od mktemp cmp cp; do
+for command_name in gh yq awk grep sed wc base64 tr tail od mktemp cmp cp; do
   command -v "$command_name" >/dev/null 2>&1 || error "Required command not found: $command_name"
 done
+
+YQ_VERSION=$(yq --version 2>&1) || error "Could not read the YAML parser version"
+printf '%s\n' "$YQ_VERSION" | grep -Eq 'version v?4\.' \
+  || error "Mike Farah yq version 4.x is required"
+
+[ -r "$ALLOWLIST_FILE" ] || error "Copilot repository allowlist not found or unreadable: $ALLOWLIST_FILE"
+if ! yq -e '
+  (.repositories | tag == "!!seq") and
+  (.repositories | length > 0) and
+  ([.repositories[] | tag == "!!str"] | all) and
+  ([.repositories[] | test("^bastiegag/[A-Za-z0-9_.-]+$")] | all) and
+  ([.repositories[]] | length == (unique | length))
+' "$ALLOWLIST_FILE" >/dev/null 2>&1; then
+  error "Invalid Copilot repository allowlist: expected unique OWNER/REPOSITORY strings owned by $OWNER"
+fi
+
+ALLOWLIST_REPOSITORIES=()
+while IFS= read -r allowed_repo; do
+  [ -n "$allowed_repo" ] || continue
+  ALLOWLIST_REPOSITORIES[${#ALLOWLIST_REPOSITORIES[@]}]="$allowed_repo"
+done < <(yq -r '.repositories[]' "$ALLOWLIST_FILE")
 
 if ! gh auth status >/dev/null 2>&1; then
   error "GitHub CLI is not authenticated; run gh auth login"
@@ -161,6 +183,30 @@ exclusion_reason() {
       reasons="${reasons}legacy repository"
       ;;
   esac
+  printf '%s' "$reasons"
+}
+
+is_allowlisted() {
+  local repo="$1"
+  local allowed_repo
+  for allowed_repo in "${ALLOWLIST_REPOSITORIES[@]}"; do
+    [ "$allowed_repo" = "$repo" ] && return 0
+  done
+  return 1
+}
+
+repository_exclusion_reason() {
+  local repo="$1"
+  local owner="$2"
+  local archived="$3"
+  local fork="$4"
+  local reasons
+
+  reasons=$(exclusion_reason "$repo" "$owner" "$archived" "$fork")
+  if ! is_allowlisted "$repo"; then
+    [ -z "$reasons" ] || reasons="$reasons, "
+    reasons="${reasons}not opted into Copilot instruction synchronization"
+  fi
   printf '%s' "$reasons"
 }
 
@@ -230,6 +276,50 @@ extract_unmanaged() {
   else
     cp "$input_file" "$output_file"
   fi
+}
+
+managed_content_matches_source() {
+  local input_file="$1"
+  local repo_tmp="$2"
+  local managed_file="$repo_tmp/managed-content"
+  local normalized_managed="$repo_tmp/normalized-managed"
+  local normalized_source="$repo_tmp/normalized-source"
+
+  awk -v begin="$BEGIN_MARKER" -v end="$END_MARKER" '
+    $0 == begin { managed = 1; next }
+    managed && $0 == end { managed = 0; next }
+    managed { print }
+  ' "$input_file" > "$managed_file"
+
+  awk '
+    /^[[:space:]]*$/ {
+      if (seen) pending++
+      next
+    }
+    {
+      while (pending > 0) {
+        print ""
+        pending--
+      }
+      print
+      seen = 1
+    }
+  ' "$managed_file" > "$normalized_managed"
+  awk '
+    /^[[:space:]]*$/ {
+      if (seen) pending++
+      next
+    }
+    {
+      while (pending > 0) {
+        print ""
+        pending--
+      }
+      print
+      seen = 1
+    }
+  ' "$COMMON_FILE" > "$normalized_source"
+  cmp -s "$normalized_managed" "$normalized_source"
 }
 
 report_duplicates_and_conflicts() {
@@ -380,7 +470,7 @@ EOF
   fi
   CURRENT_REPO_CONFLICTS=0
 
-  reason=$(exclusion_reason "$repo" "$owner" "$archived" "$fork")
+  reason=$(repository_exclusion_reason "$repo" "$owner" "$archived" "$fork")
   if [ -n "$reason" ]; then
     printf '[EXCLUDE] %s - %s\n' "$repo" "$reason"
     TOTAL_EXCLUDED=$((TOTAL_EXCLUDED + 1))
@@ -506,13 +596,26 @@ EOF
     action="UNCHANGED"
     printf '[UNCHANGED] Managed instructions already match the shared source.\n'
     TOTAL_UNCHANGED=$((TOTAL_UNCHANGED + 1))
+  elif [ "$marker_state" = "valid" ]; then
+    extract_unmanaged "$output_file" "$repo_tmp/proposed-unmanaged" "valid"
+    if cmp -s "$unmanaged_file" "$repo_tmp/proposed-unmanaged" \
+      && managed_content_matches_source "$current_file" "$repo_tmp"; then
+      action="UNCHANGED"
+      printf '[UNCHANGED] Managed instruction text matches; boundary blank-line formatting is preserved.\n'
+      TOTAL_UNCHANGED=$((TOTAL_UNCHANGED + 1))
+    else
+      action="UPDATE"
+      printf '[%s] %s\n' "$action" "$INSTRUCTIONS_PATH"
+      printf '  Current:   %s bytes, %s lines\n' "$current_bytes" "$current_lines"
+      printf '  Proposed:  %s bytes, %s lines\n' "$proposed_bytes" "$proposed_lines"
+      printf '  Shared:    %s bytes, %s lines\n' "$COMMON_BYTES" "$COMMON_LINES"
+      TOTAL_PROPOSED=$((TOTAL_PROPOSED + 1))
+    fi
   else
     if [ "$file_exists" -eq 0 ]; then
       action="CREATE"
-    elif [ "$marker_state" = "none" ]; then
-      action="INSERT"
     else
-      action="UPDATE"
+      action="INSERT"
     fi
     printf '[%s] %s\n' "$action" "$INSTRUCTIONS_PATH"
     printf '  Current:   %s bytes, %s lines\n' "$current_bytes" "$current_lines"
@@ -538,7 +641,7 @@ else
 
   while IFS="$TAB" read -r repo owner archived fork; do
     [ -n "$repo" ] || continue
-    reason=$(exclusion_reason "$repo" "$owner" "$archived" "$fork")
+    reason=$(repository_exclusion_reason "$repo" "$owner" "$archived" "$fork")
     if [ -n "$reason" ]; then
       printf '[EXCLUDE] %s - %s\n' "$repo" "$reason"
       TOTAL_EXCLUDED=$((TOTAL_EXCLUDED + 1))
