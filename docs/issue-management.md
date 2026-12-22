@@ -2,6 +2,10 @@
 
 Use GitHub's native issue type field to describe the primary purpose of an issue. Labels may add supplementary context, but they must not replace or duplicate the issue type.
 
+Use the shared [Issue Forms](issue-templates.md) when available. They set the
+native Bug, Feature, or Task type at issue creation; Priority, Area, and
+Effort still need to be assigned through the existing issue-field controls.
+
 Priority, effort, and area are separate metadata dimensions; use native issue
 fields for them rather than creating labels or Project custom fields. See
 [issue-field conventions and audit](./issue-fields.md). That document records
@@ -64,7 +68,12 @@ GitHub also documents personal-account issue type management through:
 
 For OAuth apps and classic personal access tokens, listing requires `read:user`, and creating or updating requires `user`. Repository issue-type lists are readable with the `repo` scope (or fine-grained token Metadata read permission). Organization issue type management uses separate `/orgs/{org}/issue-types` endpoints and requires organization administrator access; it does not apply to a personal user account.
 
-An issue's type can be assigned through the documented `PATCH /repos/{owner}/{repo}/issues/{issue_number}` endpoint using its `type` property. GitHub requires push access to the repository; without it, type updates may be silently dropped. This repository's audit did not attempt any writes. Use the GitHub issue form or the documented REST endpoint only after explicit approval, and only for reviewed open issues.
+An issue's type can be assigned at creation through the supported Issue Forms
+`type` property or updated through the documented
+`PATCH /repos/{owner}/{repo}/issues/{issue_number}` endpoint using its `type`
+property. GitHub requires push access to the repository; without it, type
+updates may be silently dropped. For existing issues, use the REST endpoint
+only after explicit approval and only for reviewed open issues.
 
 For API references, see [personal-account issue types](https://docs.github.com/en/rest/users/issue-types), [repository issue types](https://docs.github.com/en/rest/repos/issue-types), [organization issue types](https://docs.github.com/en/rest/orgs/issue-types), and [updating an issue](https://docs.github.com/en/rest/issues/issues#update-an-issue).
 

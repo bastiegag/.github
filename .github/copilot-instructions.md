@@ -21,4 +21,20 @@ These conventions are intended for work in this `.github` repository. They do no
 - The current plan permits only one Auto-add workflow in the DWMC Project. It covers open issues from `dwmc-client`; add relevant `dwmc-api` issues manually. Do not remove the client workflow or introduce a custom Action to bypass the plan limit.
 - Do not create Projects or change Project views, workflows, status synchronization, repository associations, issue statuses, or Phase assignments without explicit approval.
 
+## Creating issues
+
+- Choose the repository based on scope: client issues go in `dwmc-client`, API issues in `dwmc-api`, and Amped issues in `amped`.
+- Use the shared Bug report, Feature request, or Technical task Issue Form structure where available. Write a concise, action-oriented title without a mandatory type prefix, explain the objective and relevant implementation context, and include testable acceptance criteria.
+- Assign the corresponding native issue type. The shared forms set Bug, Feature, or Task directly; for blank issues or repositories with local templates, verify or assign the type separately.
+- Assign Priority, Area, and a preliminary Effort estimate when the issue provides enough context. Issue Forms cannot set these account-level issue fields; use the existing native issue-field controls after creation. Leave uncertain values unassigned and report them.
+- Reuse existing relevant labels without using labels as substitutes for native types or fields.
+- Verify the appropriate Project association. DWMC client issues belong in Project #6 and are auto-added; DWMC API issues also belong in Project #6 but must be added manually under the current plan limit; Amped issues belong in Project #4 and are auto-added. Follow the [Project management guide](../docs/project-management.md).
+- Do not hardcode Project IDs, assignees, milestones, or project-specific phases in shared forms. Preserve the target repository's existing Project workflows.
+- Report metadata or Project associations that could not be assigned. Do not create test issues.
+
+The shared forms and adoption guidance are documented in
+[`docs/issue-templates.md`](../docs/issue-templates.md). These instructions
+are not automatically inherited by other repositories; use them only when
+they are available in the target repository's Copilot context.
+
 The label synchronization script only creates or updates the shared labels in `config/labels.yml`. It preserves all other labels and never changes issue or pull request assignments.

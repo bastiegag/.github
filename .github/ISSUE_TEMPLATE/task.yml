@@ -1,0 +1,54 @@
+name: Technical task
+description: Propose maintenance, improvements, refactoring, testing, or documentation work.
+type: task
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: Summarize the work to be done.
+      placeholder: A concise, action-oriented summary
+    validations:
+      required: true
+  - type: textarea
+    id: context-and-objective
+    attributes:
+      label: Context and objective
+      description: Explain why this work is needed and what outcome it should achieve.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Describe the expected boundaries of the work, if known.
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: List observable conditions that would satisfy the task.
+    validations:
+      required: true
+  - type: textarea
+    id: validation-requirements
+    attributes:
+      label: Validation requirements
+      description: Note relevant tests, checks, or other validation, if known.
+    validations:
+      required: false
+  - type: textarea
+    id: dependencies-and-constraints
+    attributes:
+      label: Dependencies and constraints
+      description: Note important dependencies, compatibility needs, or constraints, if known.
+    validations:
+      required: false
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Add relevant links or context, if useful.
+    validations:
+      required: false

@@ -1,20 +1,22 @@
 # Shared GitHub conventions
 
-This public repository is the home for reusable GitHub conventions and lightweight repository-management tools across `bastiegag`'s personal repositories. Its initial scope is a centralized label configuration and a GitHub CLI script that previews or synchronizes those labels.
+This public repository is the home for reusable GitHub conventions and lightweight repository-management tools across `bastiegag`'s personal repositories. It provides shared default Issue Forms, centralized label configuration, and a GitHub CLI script that previews or synchronizes those labels.
 
 GitHub does **not** automatically inherit repository labels from this `.github` repository. Use the provided script to synchronize labels explicitly. Repository-specific labels remain supported and are preserved.
 
 ## Repository structure
 
 - `.github/copilot-instructions.md` — conventions for work in this repository.
+- `.github/ISSUE_TEMPLATE/` — shared Bug, Feature, and Task Issue Forms.
 - `config/labels.yml` — the source of truth for shared labels.
 - `scripts/sync-labels.sh` — safe, opt-in label synchronization via GitHub CLI.
 - `docs/label-management.md` — usage, behavior, and migration guidance.
 - `docs/issue-management.md` — native issue type conventions and migration record.
+- `docs/issue-templates.md` — shared Issue Forms, inheritance, and adoption guidance.
 - `docs/issue-fields.md` — shared issue fields, original audit, and completed migration.
 - `docs/project-management.md` — Project conventions, original read-only audit, and approved configuration record.
 
-This structure leaves room for future shared project conventions; issue templates, workflows, and other future features are not included yet.
+Project workflows and other project-specific configuration are not inherited from this repository.
 
 ## Requirements
 
@@ -51,6 +53,16 @@ See [docs/label-management.md](docs/label-management.md) for detailed examples, 
 ## Issue type conventions
 
 Use native GitHub issue types consistently: **Bug** for incorrect or unexpected application behavior, **Feature** for new product functionality, and **Task** for technical work, improvements, maintenance, refactoring, or documentation. Inspect the issue context before assigning a type; labels are supplementary and are not a substitute for issue types. See [docs/issue-management.md](docs/issue-management.md) for classification guidance, API limitations, and the read-only audit.
+
+## Shared issue templates
+
+GitHub's default community health file mechanism provides the Bug report,
+Feature request, and Technical task forms to owned repositories without local
+issue templates. Blank issues remain enabled. Local templates or
+configuration can override the shared template directory; see
+[docs/issue-templates.md](docs/issue-templates.md) for the repository audit,
+native metadata limitations, and safe adoption guidance. Issue Forms set the
+native issue type but do not set Priority, Area, or Effort.
 
 ## Issue fields
 

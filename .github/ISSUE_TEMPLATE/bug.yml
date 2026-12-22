@@ -1,0 +1,54 @@
+name: Bug report
+description: Report incorrect or unexpected behavior.
+type: bug
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: Summarize the incorrect or unexpected behavior.
+      placeholder: A concise, action-oriented summary
+    validations:
+      required: true
+  - type: textarea
+    id: current-behavior
+    attributes:
+      label: Current behavior
+      description: Describe what happens now.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      description: Describe what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the steps needed to observe the behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include only relevant platform, version, or environment details.
+    validations:
+      required: false
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Screenshots, logs, or additional context
+      description: Paste relevant logs, link screenshots, or provide other context.
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: Add observable conditions for considering the fix complete, if useful.
+    validations:
+      required: false

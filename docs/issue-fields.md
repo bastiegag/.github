@@ -38,6 +38,10 @@ requires a change.
 - Issue types classify the kind of work: Bug, Feature, or Task. Priority,
   Effort, and Area describe different dimensions and should not be encoded as
   labels.
+- GitHub Issue Forms can set the native issue type, but the documented form
+  schema has no supported key for assigning Priority, Effort, or Area. Assign
+  those existing fields after issue creation when there is enough context;
+  see [shared Issue Forms](issue-templates.md).
 - Labels remain useful for topics and repository-specific workflows. A label
   such as `documentation` is not automatically redundant with Area=Documentation:
   it may describe the nature of the work rather than its primary area.
