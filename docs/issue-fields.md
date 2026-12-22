@@ -56,42 +56,45 @@ requires a change.
 See GitHub's documentation for [managing issue fields](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/managing-issue-fields)
 and [using issue fields in Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields/about-issue-fields).
 
-## Read-only audit
+## Original read-only audit
 
 Audit snapshot: **2026-12-22**. Scope was active, non-fork personal
 repositories owned by `bastiegag`; archived, forked, and `-legacy`
 repositories were excluded. There were 12 eligible repositories, of which
-`bastiegag/dwmc` has issue tracking disabled. No field definitions, issue
-values, labels, Project views, or workflows were changed.
+`bastiegag/dwmc` has issue tracking disabled. This baseline did not change
+field definitions, issue values, labels, Project views, or workflows. The
+approved issue-value migration is recorded below.
 
 ### Account-level issue fields
 
 The `GET /user/issue-fields` request returned HTTP 403 because the current
-authentication lacks `read:user`. No permission expansion was requested.
-Consequently, the complete field list, descriptions, option sets, colors,
-visibility, and issue-type pinning could not be inspected. The documented
-personal-account endpoint is the supported way to list those definitions.
+authentication lacks `read:user`; no permission expansion was requested.
+The account settings UI was subsequently inspected read-only. It lists exactly
+three account-level issue fields; all are single-select, Public, and pinned to
+issues without a type and to Bug, Task, and Feature.
 
-Issue-value reads confirmed that **Priority** and **Area** are single-select
-fields used on issues. Only assigned options are visible through those reads;
-they are not a complete account configuration:
+| Field | Field ID | Configured options | Description |
+| --- | ---: | --- | --- |
+| Priority | `51140888` | Urgent, High, Medium, Low | Blank |
+| Area | `51140918` | Frontend, Backend, Design System, Infrastructure, Documentation, Tooling, Product | Blank |
+| Effort | `51779570` | XS, S, M, L, XL | Blank |
 
-| Field | Observed assigned options | What remains unknown |
-| --- | --- | --- |
-| Priority | High, Medium, Low | Full option list, descriptions, colors, visibility, and pinning. Urgent is not assigned in the audited issues. |
-| Area | Documentation, Infrastructure | Full option list, descriptions, colors, visibility, and pinning. |
-| Effort | No values found on any issue in the eligible repositories, including closed issues. | Whether the field is currently present, its configured options, and its visibility. GitHub documents Effort as a default field when issue fields are enabled, but the account's current definition could not be read. |
-| Start date / Target date | No values were observed in the issue-value audit. | Whether either documented default field is present or has values elsewhere. They are outside the proposed shared set. |
+All required option names were present, so the existing definitions were
+reused. Priority and Area option descriptions were blank. Effort's displayed
+option descriptions were XS—“Trival” (as displayed), S—“Small”, M—“Medium”,
+L—“Large”, and XL—“Extra large”. These descriptions differ from the fuller
+guidance in this document; they were not edited. Field definitions, option
+names, IDs, colors, visibility, and pinning were left unchanged.
 
-The selected Priority and Area options returned gray colors. This is not a
-complete option-color inventory. The repository-level
-`GET /repos/{owner}/{repo}/issue-fields` route returned 404; issue values are
-read through `GET /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values`.
+The original all-state value scan found no Effort values before migration.
+The repository-level `GET /repos/{owner}/{repo}/issue-fields` route returned
+404; values are read through
+`GET /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values`.
 
-### Existing issue values
+### Pre-migration issue values
 
-The following values were observed on open issues. Empty fields were not
-populated during this audit. **Effort had no assigned values** on these issues.
+The following values were present before the approved migration. **Effort had
+no values** on these 17 open issues.
 
 | Issue | Priority | Area |
 | --- | --- | --- |
@@ -169,10 +172,11 @@ Preserve it pending semantic review; do not remove or rename labels. No
 matching issue-field references were found in repository workflow files.
 Project workflow action details remain unavailable as described above.
 
-## Proposed open-issue migration
+## Original migration proposal
 
-This is a proposal only. No issue values were written. Preserve every current
-Priority and Area value unless a separately approved correction is made.
+This table preserves the audit-stage proposals for historical context. The
+maintainer subsequently approved the complete assignment set in the migration
+record below.
 
 | Issue | Current values | Proposed values / follow-up |
 | --- | --- | --- |
@@ -190,60 +194,111 @@ Priority and Area value unless a separately approved correction is made.
 Map P0→Urgent, P1→High, P2→Medium, and P3→Low only when the issue's actual
 context supports the mapping. No P0–P3 labels were found. Map Size to Effort
 only where the existing Size value has the same meaning as a rough effort
-estimate; no Size labels or Project fields were found. Do not clear meaningful
-values or modify closed issues.
+estimate; no Size labels or Project fields were found. These remain general
+migration rules; the completed assignments below do not change labels or
+closed issues.
 
-## Manual configuration and API limitations
+## Completed approved migration
 
-To inspect the current account configuration without the unavailable API
-permission, open GitHub account **Settings**, choose **Issue fields** in the
-**Planning** section, and record each field's name, description, type,
-options, colors, visibility, and issue-type pinning. Compare before changing
-anything:
+On **2026-12-22**, the maintainer approved the assignments below. All 17
+issues were confirmed open and their titles and descriptions were inspected
+immediately before applying values. The `dwmc-client#4` Area correction from
+Documentation to Infrastructure was explicitly approved. Effort values are
+preliminary estimates, not measured work.
 
-1. Reuse the current Priority field and verify its options against Urgent,
-   High, Medium, and Low.
-2. Verify whether Effort exists and record all values assigned across the
-   account before considering the proposed XS–XL options. GitHub's documented
-   field-edit API replaces the complete option set when `options` is supplied;
-   preserve existing option IDs and values. Do not create a duplicate Effort
-   field.
-3. Reuse the observed Area field. Confirm the full option set before adding or
-   changing options.
-4. Preserve current visibility and pinning unless a separate decision
-   explicitly approves changing them. Public issue fields appear in public
-   Projects; restricted fields are hidden.
-5. To display public issue fields in a Project, use a table view's **Add
-   field** control. This changes that Project view and requires separate
-   approval. Do not replace the project-specific Status or Phase fields.
+| Repository | Issue | Priority | Area | Effort |
+| --- | --- | --- | --- | --- |
+| `dwmc-client` | [#4](https://github.com/bastiegag/dwmc-client/issues/4) | High | Infrastructure | S |
+| `dwmc-api` | [#1](https://github.com/bastiegag/dwmc-api/issues/1) | High | Backend | M |
+| `dwmc-api` | [#2](https://github.com/bastiegag/dwmc-api/issues/2) | High | Infrastructure | L |
+| `amped` | [#4](https://github.com/bastiegag/amped/issues/4) | High | Infrastructure | L |
+| `amped` | [#5](https://github.com/bastiegag/amped/issues/5) | High | Design System | L |
+| `amped` | [#6](https://github.com/bastiegag/amped/issues/6) | High | Design System | XL |
+| `amped` | [#7](https://github.com/bastiegag/amped/issues/7) | Medium | Design System | XL |
+| `amped` | [#8](https://github.com/bastiegag/amped/issues/8) | Medium | Design System | XL |
+| `amped` | [#9](https://github.com/bastiegag/amped/issues/9) | Medium | Design System | L |
+| `amped` | [#10](https://github.com/bastiegag/amped/issues/10) | Medium | Design System | XL |
+| `amped` | [#11](https://github.com/bastiegag/amped/issues/11) | Medium | Design System | L |
+| `amped` | [#12](https://github.com/bastiegag/amped/issues/12) | Medium | Tooling | L |
+| `amped` | [#13](https://github.com/bastiegag/amped/issues/13) | Medium | Infrastructure | M |
+| `amped` | [#14](https://github.com/bastiegag/amped/issues/14) | Low | Tooling | XL |
+| `amped` | [#15](https://github.com/bastiegag/amped/issues/15) | Low | Tooling | XL |
+| `amped` | [#16](https://github.com/bastiegag/amped/issues/16) | Low | Infrastructure | S |
+| `amped` | [#17](https://github.com/bastiegag/amped/issues/17) | Medium | Documentation | M |
+
+### Migration results
+
+The supported issue-field-values `PUT` endpoint replaces all values on an
+issue. Before each write, the existing values were retrieved and any unrelated
+values were included in the replacement payload. After each write, the issue
+and its field values were fetched again; the final response contained exactly
+the approved Priority, Area, and Effort values on each issue. No unrelated
+field values were present on these 17 issues.
+
+| Repository | Issues updated | Changed values | Already-correct values retained | Failures |
+| --- | ---: | ---: | ---: | ---: |
+| `dwmc-client` | 1 | 2 | 1 | 0 |
+| `dwmc-api` | 2 | 6 | 0 | 0 |
+| `amped` | 14 | 34 | 8 | 0 |
+| **Total** | **17** | **42** | **9** | **0** |
+
+All **51** target field assignments (17 issues × 3 fields) were verified:
+**42 changed or added**, **9 already correct**, **0 failed**, and **0 left
+unassigned**. All 17 issues required an update because Effort had no prior
+values; no issue was fully unchanged.
+
+The assigned option names resolved to existing option IDs returned by the
+post-write value reads:
+
+| Field | Existing option | Option ID |
+| --- | --- | ---: |
+| Priority | High | `89555700` |
+| Priority | Medium | `89555701` |
+| Priority | Low | `89555702` |
+| Area | Infrastructure | `89555753` |
+| Area | Documentation | `89555758` |
+| Area | Backend | `90681914` |
+| Area | Design System | `90681915` |
+| Area | Tooling | `90681916` |
+| Effort | S | `90682024` |
+| Effort | M | `90682025` |
+| Effort | L | `90682026` |
+| Effort | XL | `90682027` |
+
+The issue-value endpoint accepts the existing field ID and option name; it
+does not accept an option ID in the write payload. The read-back confirmed
+that GitHub resolved each name to the existing option ID. The unused but
+required options Urgent, Frontend, Product, and XS were verified in settings
+and were not changed.
+
+**Scope notes:** the Vercel route-refresh issue `dwmc-client#4` supports
+Infrastructure. The API dependency and deployment-security issues align with
+Backend and Infrastructure respectively. Amped issues `#7–#15` have empty
+descriptions; their explicitly approved Area assignments were applied based
+on their titles and project context, while their Effort values remain
+preliminary estimates. No material conflict with the approved assignments
+was found. Closed `amped#2` (Priority=High) was not modified.
+
+Only issue field values were written. Issue types, labels, milestones,
+assignees, relationships, Project status/Phase, views, and workflows were not
+modified. No field definition or option was created, deleted, renamed, or
+edited.
+
+## API and permission limitations
 
 The documented personal-account API is
 [`GET /user/issue-fields`](https://docs.github.com/en/rest/users/issue-fields);
 OAuth app and classic personal access tokens require `read:user` to list
-definitions. Creating or updating definitions requires the `user` scope. The
-current session received 403 for the list request, and no broader permission
-was requested. GitHub's UI and API both support inspecting these settings
-without changing them.
+definitions. The current CLI session still receives 403 for that endpoint;
+the account configuration above was verified through the signed-in GitHub
+Settings UI instead. No broader permission was requested. Creating or
+updating definitions requires the `user` scope and was not attempted.
 
 Issue values are available through
 [`GET /repos/{owner}/{repo}/issues/{issue_number}/issue-field-values`](https://docs.github.com/en/rest/issues/issue-field-values).
-Writing values requires push access and triggers notifications. In
-particular, `PUT` replaces all values on an issue; do not use it to add one
-field without first preserving every existing value. No write endpoint was
-used for this audit.
-
-## Recommended next steps
-
-1. Review the current account field definitions and options in Settings or
-   with an already authorized `read:user` session; do not broaden the current
-   token solely for this audit.
-2. Confirm whether the default Effort field still exists and whether any
-   relevant values exist outside the audited active repositories before
-   approving an option change.
-3. Decide option colors, ordering, visibility, and issue-type pinning only if
-   the existing configuration needs adjustment.
-4. Review the proposed issue values, especially blank-description Amped
-   issues, and approve a specific migration before any writes.
-5. Separately inspect the built-in Project workflow rules in GitHub's UI if
-   their field behavior needs to be audited; the API response used here did
-   not expose those rules.
+Writing values requires push access and triggers notifications. The approved
+migration used the documented `PUT` endpoint and preserved any unrelated
+values read before each replacement. The 17 updated issues were verified
+afterward. No manual assignment step remains for this migration; the
+descriptionless Amped issues' Effort estimates may be refined by maintainers
+later.
